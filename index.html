@@ -516,7 +516,7 @@
 
     function setMyTyping(isTyping, roomIdOverride = null) {
       const roomId = roomIdOverride || currentRoomId;
-      if (!currentUser || !roomId) return;
+      if (!currentUser || !roomId || roomEndedHandled) return;
       if (lastTypingState === isTyping && !roomIdOverride) return;
       lastTypingState = isTyping;
       updateDoc(doc(db, "rooms", roomId), {
@@ -589,10 +589,6 @@
 
     async function leaveCurrentRoom(notifyPartner = true) {
       const roomId = currentRoomId;
-      if (roomId && currentUser) {
-        setMyTyping(false, roomId);
-      }
-      clearListeners();
       currentRoomId = null;
       roomEndedHandled = true;
       messageInput.disabled = true;
@@ -608,6 +604,7 @@
           });
         } catch (_) {}
       }
+      clearListeners();
     }
 
     function attachRoomListeners(roomId, sessionId) {

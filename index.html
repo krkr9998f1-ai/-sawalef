@@ -230,7 +230,7 @@
       border: 4px solid rgba(255, 255, 255, 0.12);
       border-top-color: var(--accent);
       border-radius: 50%;
-      animation: spin 0.85s linear infinite;
+      animation: spin 0.65s linear infinite;
     }
 
     @keyframes spin {
@@ -254,7 +254,6 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      scroll-behavior: smooth;
     }
 
     .msg {
@@ -289,6 +288,44 @@
       font-size: 0.84rem;
       text-align: center;
       padding: 6px 10px;
+    }
+
+    .typing-bar {
+      padding: 0 16px 6px;
+      min-height: 22px;
+      font-size: 0.82rem;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .typing-bar.visible {
+      opacity: 1;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .typing-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #93c5fd;
+      animation: typingBounce 1s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-3px); opacity: 1; }
     }
 
     .composer {
@@ -368,6 +405,10 @@
         <button id="leaveBtn" class="btn btn-danger">إنهاء المحادثة</button>
       </div>
       <div id="messages" class="messages"></div>
+      <div id="typingBar" class="typing-bar" aria-live="polite">
+        <span class="typing-dots"><span></span><span></span><span></span></span>
+        <span>الطرف الآخر يكتب الآن...</span>
+      </div>
       <form id="messageForm" class="composer">
         <input id="messageInput" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" maxlength="1000" required />
         <button id="sendBtn" type="submit" class="btn">إرسال</button>
@@ -382,10 +423,8 @@
       getFirestore,
       collection,
       doc,
-      addDoc,
       setDoc,
       getDoc,
-      getDocs,
       updateDoc,
       deleteDoc,
       onSnapshot,
@@ -393,6 +432,7 @@
       where,
       limit,
       orderBy,
+      runTransaction,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -421,6 +461,7 @@
     const nextBtn = document.getElementById("nextBtn");
     const leaveBtn = document.getElementById("leaveBtn");
     const messagesEl = document.getElementById("messages");
+    const typingBar = document.getElementById("typingBar");
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
     const sendBtn = document.getElementById("sendBtn");
@@ -428,10 +469,15 @@
     let currentUser = null;
     let currentRoomId = null;
     let isMatching = false;
+    let isClaimingPartner = false;
+    let typingStopTimer = null;
+    let lastTypingState = false;
+    const renderedMessageIds = new Set();
 
     let unsubRoom = null;
     let unsubMessages = null;
     let unsubWaitingDoc = null;
+    let unsubQueuePool = null;
     let unsubOnline = null;
     let heartbeatTimer = null;
 
@@ -450,6 +496,10 @@
       if (screenName === "chat") chatScreen.classList.add("active");
     }
 
+    function setPartnerTyping(isTyping) {
+      typingBar.classList.toggle("visible", Boolean(isTyping));
+    }
+
     function addSystemMessage(text) {
       const div = document.createElement("div");
       div.className = "msg system";
@@ -458,7 +508,10 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    function addChatMessage(text, isMe) {
+    function addChatMessage(id, text, isMe) {
+      if (id && renderedMessageIds.has(id)) return;
+      if (id) renderedMessageIds.add(id);
+
       const div = document.createElement("div");
       div.className = "msg " + (isMe ? "me" : "them");
       div.textContent = text;
@@ -466,27 +519,45 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    function clearListeners() {
-      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
-      if (unsubMessages) { unsubMessages(); unsubMessages = null; }
-      if (unsubWaitingDoc) { unsubWaitingDoc(); unsubWaitingDoc = null; }
+    function setMyTyping(isTyping, roomIdOverride = null) {
+      const roomId = roomIdOverride || currentRoomId;
+      if (!currentUser || !roomId) return;
+      if (lastTypingState === isTyping && !roomIdOverride) return;
+      lastTypingState = isTyping;
+      updateDoc(doc(db, "rooms", roomId), {
+        [`typing.${currentUser.uid}`]: isTyping
+      }).catch(() => {});
     }
 
-    // إدارة عداد المتصلين الفعالين
-    async function updatePresence() {
+    function clearMatchingListeners() {
+      if (unsubWaitingDoc) { unsubWaitingDoc(); unsubWaitingDoc = null; }
+      if (unsubQueuePool) { unsubQueuePool(); unsubQueuePool = null; }
+    }
+
+    function clearListeners() {
+      clearMatchingListeners();
+      if (typingStopTimer) {
+        clearTimeout(typingStopTimer);
+        typingStopTimer = null;
+      }
+      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+      if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+      setPartnerTyping(false);
+      lastTypingState = false;
+    }
+
+    function updatePresence() {
       if (!currentUser) return;
-      try {
-        await setDoc(doc(db, "online", currentUser.uid), {
-          uid: currentUser.uid,
-          lastSeen: Date.now()
-        });
-      } catch (_) {}
+      setDoc(doc(db, "online", currentUser.uid), {
+        uid: currentUser.uid,
+        lastSeen: Date.now()
+      }).catch(() => {});
     }
 
     function startPresenceTracking() {
       updatePresence();
       if (heartbeatTimer) clearInterval(heartbeatTimer);
-      heartbeatTimer = setInterval(updatePresence, 20000);
+      heartbeatTimer = setInterval(updatePresence, 15000);
 
       if (unsubOnline) unsubOnline();
       unsubOnline = onSnapshot(collection(db, "online"), (snapshot) => {
@@ -494,7 +565,6 @@
         let activeUsers = 0;
         snapshot.forEach((d) => {
           const data = d.data();
-          // يُحتسب متصلاً إذا كان نشطاً خلال آخر 45 ثانية
           if (data.lastSeen && now - data.lastSeen < 45000) {
             activeUsers++;
           }
@@ -505,33 +575,26 @@
       });
     }
 
-    async function removeFromQueue() {
+    function removeFromQueue() {
       if (!currentUser) return;
-      try {
-        await deleteDoc(doc(db, "waiting", currentUser.uid));
-      } catch (_) {}
+      deleteDoc(doc(db, "waiting", currentUser.uid)).catch(() => {});
     }
 
-    async function leaveCurrentRoom(notifyPartner = true) {
-      clearListeners();
+    function leaveCurrentRoom(notifyPartner = true) {
       const roomId = currentRoomId;
+      if (roomId && currentUser) {
+        setMyTyping(false, roomId);
+      }
+      clearListeners();
       currentRoomId = null;
 
-      if (roomId && currentUser) {
-        try {
-          const roomRef = doc(db, "rooms", roomId);
-          const snap = await getDoc(roomRef);
-          if (snap.exists()) {
-            const data = snap.data();
-            if (notifyPartner && data.active) {
-              await updateDoc(roomRef, {
-                active: false,
-                leftBy: currentUser.uid,
-                endedAt: serverTimestamp()
-              });
-            }
-          }
-        } catch (_) {}
+      if (roomId && currentUser && notifyPartner) {
+        updateDoc(doc(db, "rooms", roomId), {
+          active: false,
+          leftBy: currentUser.uid,
+          endedAt: serverTimestamp(),
+          [`typing.${currentUser.uid}`]: false
+        }).catch(() => {});
       }
 
       messageInput.disabled = true;
@@ -539,8 +602,13 @@
     }
 
     function attachRoomListeners(roomId) {
+      if (currentRoomId === roomId && unsubRoom && unsubMessages) return;
       clearListeners();
+      isMatching = false;
+      isClaimingPartner = false;
+      startBtn.disabled = false;
       currentRoomId = roomId;
+      renderedMessageIds.clear();
       messagesEl.innerHTML = "";
       messageInput.disabled = false;
       sendBtn.disabled = false;
@@ -553,6 +621,7 @@
       const roomRef = doc(db, "rooms", roomId);
       unsubRoom = onSnapshot(roomRef, (snap) => {
         if (!snap.exists()) {
+          setPartnerTyping(false);
           addSystemMessage("انتهت المحادثة.");
           messageInput.disabled = true;
           sendBtn.disabled = true;
@@ -560,7 +629,15 @@
           return;
         }
         const data = snap.data();
+
+        const typingMap = data.typing || {};
+        const otherTyping = Object.entries(typingMap).some(
+          ([uid, val]) => uid !== currentUser.uid && Boolean(val)
+        );
+        setPartnerTyping(otherTyping && data.active !== false);
+
         if (data.active === false && data.leftBy && data.leftBy !== currentUser.uid) {
+          setPartnerTyping(false);
           addSystemMessage("الطرف الآخر غادر المحادثة. اضغط «التالي» للبحث عن شخص آخر.");
           messageInput.disabled = true;
           sendBtn.disabled = true;
@@ -570,90 +647,145 @@
 
       const msgsQuery = query(
         collection(db, "rooms", roomId, "messages"),
-        orderBy("createdAt", "asc")
+        orderBy("clientTime", "asc")
       );
 
-      unsubMessages = onSnapshot(msgsQuery, (snapshot) => {
+      unsubMessages = onSnapshot(msgsQuery, { includeMetadataChanges: true }, (snapshot) => {
         snapshot.docChanges().forEach((change) => {
           if (change.type === "added") {
             const msg = change.doc.data();
-            addChatMessage(msg.text || "", msg.senderId === currentUser.uid);
+            addChatMessage(change.doc.id, msg.text || "", msg.senderId === currentUser.uid);
           }
         });
       });
     }
 
-    async function findOrWaitForPartner() {
-      if (!currentUser || isMatching) return;
-      isMatching = true;
-      startBtn.disabled = true;
-      startError.textContent = "";
+    async function claimCandidateAtomically(partnerId) {
+      if (!currentUser || !isMatching || currentRoomId || isClaimingPartner) return false;
+      if (!partnerId || partnerId === currentUser.uid) return false;
 
-      await leaveCurrentRoom(true);
-      await removeFromQueue();
-
-      showScreen("wait");
-      setStatus("جارٍ البحث...", "searching");
+      isClaimingPartner = true;
+      const myWaitRef = doc(db, "waiting", currentUser.uid);
+      const partnerWaitRef = doc(db, "waiting", partnerId);
+      const newRoomRef = doc(collection(db, "rooms"));
 
       try {
-        const q = query(
-          collection(db, "waiting"),
-          where("status", "==", "waiting"),
-          limit(5)
-        );
+        const resultRoomId = await runTransaction(db, async (tx) => {
+          const partnerSnap = await tx.get(partnerWaitRef);
+          if (!partnerSnap.exists()) return null;
 
-        const snap = await getDoc(doc(db, "waiting", currentUser.uid));
-        if (snap.exists()) {
-          await deleteDoc(doc(db, "waiting", currentUser.uid));
-        }
+          const pData = partnerSnap.data();
+          const isFresh = !pData.updatedAt || (Date.now() - pData.updatedAt < 30000);
+          if (pData.status !== "waiting" || !isFresh) return null;
 
-        const candidateSnap = await getDocs(q);
-        let matchedDoc = null;
-
-        candidateSnap.forEach((d) => {
-          if (!matchedDoc && d.id !== currentUser.uid && d.data().status === "waiting") {
-            matchedDoc = d;
+          const mySnap = await tx.get(myWaitRef);
+          if (mySnap.exists() && mySnap.data().status === "matched" && mySnap.data().roomId) {
+            return mySnap.data().roomId;
           }
-        });
 
-        if (matchedDoc) {
-          const partnerId = matchedDoc.id;
-          const roomDoc = await addDoc(collection(db, "rooms"), {
+          tx.set(newRoomRef, {
             users: [currentUser.uid, partnerId],
             active: true,
+            typing: {
+              [currentUser.uid]: false,
+              [partnerId]: false
+            },
             createdAt: serverTimestamp()
           });
 
-          await updateDoc(doc(db, "waiting", partnerId), {
+          tx.update(partnerWaitRef, {
             status: "matched",
-            roomId: roomDoc.id
+            roomId: newRoomRef.id,
+            updatedAt: Date.now()
           });
 
-          isMatching = false;
-          startBtn.disabled = false;
-          attachRoomListeners(roomDoc.id);
-          return;
-        }
+          if (mySnap.exists()) {
+            tx.delete(myWaitRef);
+          }
 
-        const myWaitRef = doc(db, "waiting", currentUser.uid);
+          return newRoomRef.id;
+        });
+
+        if (resultRoomId) {
+          removeFromQueue();
+          attachRoomListeners(resultRoomId);
+          return true;
+        }
+      } catch (_) {
+      } finally {
+        isClaimingPartner = false;
+      }
+
+      return false;
+    }
+
+    async function findOrWaitForPartner() {
+      if (!currentUser || isMatching) return;
+      isMatching = true;
+      isClaimingPartner = false;
+      startBtn.disabled = true;
+      startError.textContent = "";
+
+      leaveCurrentRoom(true);
+      showScreen("wait");
+      setStatus("جارٍ البحث...", "searching");
+
+      const myWaitRef = doc(db, "waiting", currentUser.uid);
+
+      try {
         await setDoc(myWaitRef, {
           uid: currentUser.uid,
           status: "waiting",
           roomId: null,
-          createdAt: serverTimestamp()
+          updatedAt: Date.now()
         });
 
-        unsubWaitingDoc = onSnapshot(myWaitRef, async (d) => {
-          if (!d.exists()) return;
+        unsubWaitingDoc = onSnapshot(myWaitRef, (d) => {
+          if (!d.exists() || !isMatching || currentRoomId) return;
           const data = d.data();
           if (data.status === "matched" && data.roomId) {
-            try { await deleteDoc(myWaitRef); } catch (_) {}
-            isMatching = false;
-            startBtn.disabled = false;
+            removeFromQueue();
             attachRoomListeners(data.roomId);
           }
         });
+
+        const poolQuery = query(
+          collection(db, "waiting"),
+          where("status", "==", "waiting"),
+          limit(15)
+        );
+
+        unsubQueuePool = onSnapshot(poolQuery, async (snapshot) => {
+          if (!isMatching || currentRoomId || isClaimingPartner) return;
+
+          const now = Date.now();
+          const candidates = [];
+          snapshot.forEach((d) => {
+            if (d.id !== currentUser.uid) {
+              const data = d.data();
+              const isFresh = !data.updatedAt || (now - data.updatedAt < 30000);
+              if (data.status === "waiting" && isFresh) {
+                candidates.push(d.id);
+              }
+            }
+          });
+
+          if (candidates.length === 0) return;
+
+          for (let i = candidates.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+          }
+
+          for (const candidateId of candidates) {
+            if (!isMatching || currentRoomId) break;
+            const success = await claimCandidateAtomically(candidateId);
+            if (success) break;
+          }
+        });
       } catch (err) {
+        clearMatchingListeners();
+        removeFromQueue();
         isMatching = false;
         startBtn.disabled = false;
         showScreen("start");
@@ -664,10 +796,11 @@
 
     startBtn.addEventListener("click", findOrWaitForPartner);
 
-    cancelWaitBtn.addEventListener("click", async () => {
+    cancelWaitBtn.addEventListener("click", () => {
       isMatching = false;
+      isClaimingPartner = false;
       clearListeners();
-      await removeFromQueue();
+      removeFromQueue();
       startBtn.disabled = false;
       showScreen("start");
       setStatus("متصل", "connected");
@@ -675,31 +808,54 @@
 
     nextBtn.addEventListener("click", findOrWaitForPartner);
 
-    leaveBtn.addEventListener("click", async () => {
+    leaveBtn.addEventListener("click", () => {
       isMatching = false;
-      await leaveCurrentRoom(true);
-      await removeFromQueue();
+      isClaimingPartner = false;
+      leaveCurrentRoom(true);
+      removeFromQueue();
       startBtn.disabled = false;
       showScreen("start");
       setStatus("متصل", "connected");
     });
 
-    messageForm.addEventListener("submit", async (e) => {
+    messageInput.addEventListener("input", () => {
+      if (!currentRoomId || !currentUser || messageInput.disabled) return;
+      const hasText = messageInput.value.trim().length > 0;
+      setMyTyping(hasText);
+
+      if (typingStopTimer) clearTimeout(typingStopTimer);
+      if (hasText) {
+        typingStopTimer = setTimeout(() => {
+          setMyTyping(false);
+        }, 1200);
+      }
+    });
+
+    messageForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!currentRoomId || !currentUser) return;
       const text = messageInput.value.trim();
       if (!text) return;
 
       messageInput.value = "";
-      try {
-        await addDoc(collection(db, "rooms", currentRoomId, "messages"), {
-          text,
-          senderId: currentUser.uid,
-          createdAt: serverTimestamp()
-        });
-      } catch (_) {
-        addSystemMessage("تعذر إرسال الرسالة، تحقق من الاتصال.");
+      if (typingStopTimer) {
+        clearTimeout(typingStopTimer);
+        typingStopTimer = null;
       }
+      setMyTyping(false);
+
+      const msgRef = doc(collection(db, "rooms", currentRoomId, "messages"));
+      const clientTime = Date.now();
+      addChatMessage(msgRef.id, text, true);
+
+      setDoc(msgRef, {
+        text,
+        senderId: currentUser.uid,
+        clientTime,
+        createdAt: serverTimestamp()
+      }).catch(() => {
+        addSystemMessage("تعذر إرسال الرسالة، تحقق من الاتصال.");
+      });
     });
 
     window.addEventListener("beforeunload", () => {

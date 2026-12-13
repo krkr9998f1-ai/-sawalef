@@ -6,20 +6,23 @@
   <title>سوالف | دردشة نصية عشوائية</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --card: #141923;
-      --card-2: #1b2230;
-      --card-3: #222b3d;
+      --bg: #0c0e13;
+      --card: #151922;
+      --card-2: #1c2230;
       --text: #f3f6fb;
-      --muted: #98a4ba;
+      --muted: #9aa4b8;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
       --danger: #ef4444;
-      --warn: #f59e0b;
       --success: #22c55e;
       --border: rgba(255, 255, 255, 0.08);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -30,8 +33,9 @@
       flex-direction: column;
       overflow: hidden;
     }
+
     header {
-      padding: 13px 16px;
+      padding: 14px 16px;
       background: var(--card);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -39,9 +43,27 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-size: 1.18rem; font-weight: 850; letter-spacing: -0.3px; user-select: none; }
-    .header-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
     .online-pill {
       display: inline-flex;
       align-items: center;
@@ -55,6 +77,7 @@
       border: 1px solid rgba(34, 197, 94, 0.3);
       white-space: nowrap;
     }
+
     .online-dot {
       width: 7px;
       height: 7px;
@@ -63,10 +86,12 @@
       box-shadow: 0 0 8px var(--success);
       animation: pulse 1.6s infinite;
     }
+
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.45; transform: scale(0.85); }
     }
+
     .status-pill {
       font-size: 0.78rem;
       padding: 5px 10px;
@@ -76,90 +101,271 @@
       border: 1px solid var(--border);
       white-space: nowrap;
     }
-    .status-pill.connected { color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
-    .status-pill.searching { color: #fde047; border-color: rgba(234, 179, 8, 0.35); }
-    main { flex: 1; display: flex; flex-direction: column; min-height: 0; max-width: 760px; width: 100%; margin: 0 auto; }
-    .screen { flex: 1; display: none; flex-direction: column; min-height: 0; }
-    .screen.active { display: flex; }
-    .start-screen { align-items: center; justify-content: center; padding: 24px; text-align: center; gap: 18px; }
-    .hero-badge { font-size: 0.85rem; color: var(--muted); background: var(--card); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; }
-    h1 { margin: 0; font-size: 2.05rem; font-weight: 900; }
-    .desc { margin: 0; color: var(--muted); line-height: 1.7; max-width: 440px; font-size: 0.96rem; }
+
+    .status-pill.connected {
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .status-pill.searching {
+      color: #fde047;
+      border-color: rgba(234, 179, 8, 0.35);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .start-screen {
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .hero-badge {
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 900;
+    }
+
+    .desc {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 420px;
+      font-size: 0.96rem;
+    }
+
     .btn {
       border: none;
-      border-radius: 13px;
-      padding: 12px 16px;
-      font-size: 0.95rem;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 0.98rem;
       font-weight: 700;
       cursor: pointer;
       color: #fff;
       background: var(--accent);
       transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); min-width: 215px; padding: 15px 24px; font-size: 1.05rem; }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 0.86rem; border-radius: 10px; }
-    .btn-warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); padding: 9px 13px; font-size: 0.86rem; border-radius: 10px; }
-    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); padding: 9px 13px; font-size: 0.86rem; border-radius: 10px; }
-    .btn-success { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); padding: 9px 13px; font-size: 0.86rem; border-radius: 10px; }
-    .btn-mini { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
-    .wait-screen { align-items: center; justify-content: center; padding: 24px; text-align: center; gap: 16px; }
-    .spinner { width: 42px; height: 42px; border: 4px solid rgba(255, 255, 255, 0.12); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.65s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .chat-toolbar { padding: 10px 14px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
-    .toolbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .partner-country-tag { font-size: 0.8rem; color: #93c5fd; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.28); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
-    .messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .msg { max-width: 82%; padding: 10px 14px; border-radius: 16px; line-height: 1.55; font-size: 0.95rem; word-break: break-word; }
-    .msg.me { align-self: flex-start; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
-    .msg.them { align-self: flex-end; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
-    .msg.system { align-self: center; max-width: 92%; background: transparent; color: var(--muted); font-size: 0.84rem; text-align: center; padding: 6px 10px; }
-    .typing-bar { padding: 0 16px 6px; min-height: 22px; font-size: 0.82rem; color: #93c5fd; display: flex; align-items: center; gap: 6px; opacity: 0; transition: opacity 0.12s ease; }
-    .typing-bar.visible { opacity: 1; }
-    .typing-dots { display: inline-flex; gap: 3px; align-items: center; }
-    .typing-dots span { width: 5px; height: 5px; border-radius: 50%; background: #93c5fd; animation: typingBounce 1s infinite ease-in-out; }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      min-width: 210px;
+      padding: 15px 24px;
+      font-size: 1.05rem;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      border-radius: 11px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      border-radius: 11px;
+    }
+
+    .wait-screen {
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid rgba(255, 255, 255, 0.12);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .chat-toolbar {
+      padding: 10px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .msg.me {
+      align-self: flex-start;
+      background: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.them {
+      align-self: flex-end;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.system {
+      align-self: center;
+      max-width: 92%;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-align: center;
+      padding: 6px 10px;
+    }
+
+    .typing-bar {
+      padding: 0 16px 6px;
+      min-height: 22px;
+      font-size: 0.82rem;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .typing-bar.visible {
+      opacity: 1;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .typing-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #93c5fd;
+      animation: typingBounce 1s infinite ease-in-out;
+    }
+
     .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
     .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
     @keyframes typingBounce {
       0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
       40% { transform: translateY(-3px); opacity: 1; }
     }
-    .composer { padding: 10px 12px; background: var(--card); border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; }
-    .composer input { flex: 1; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 0.96rem; outline: none; }
-    .composer input:focus { border-color: var(--accent); }
-    .composer button { padding: 12px 18px; border-radius: 12px; }
-    .error-text { color: #fca5a5; font-size: 0.86rem; min-height: 20px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 70; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { width: 100%; max-width: 410px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-    .modal-input { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 11px; padding: 11px 12px; font-size: 0.95rem; outline: none; }
-    .owner-panel { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: none; flex-direction: column; min-height: 0; }
-    .owner-panel.open { display: flex; }
-    .owner-header { padding: 12px 14px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .owner-stats-strip { padding: 8px 14px; background: rgba(20, 25, 35, 0.75); border-bottom: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .stat-chip { font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--border); color: var(--muted); }
-    .owner-tabs { padding: 8px 14px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .tab-btn { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-2); color: var(--muted); font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .owner-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; max-width: 820px; width: 100%; margin: 0 auto; }
-    .owner-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .owner-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .uid-chip { font-family: monospace; font-size: 0.75rem; background: var(--card-2); color: #cbd5e1; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border); word-break: break-all; }
-    .badge-live { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(34, 197, 94, 0.14); color: #86efac; }
-    .badge-ended { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(148, 163, 184, 0.15); color: var(--muted); }
-    .badge-watch { font-size: 0.74rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
-    .feed-stream { display: flex; flex-direction: column; gap: 8px; max-height: 52dvh; overflow-y: auto; padding: 4px; }
-    .log-msg { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
-    .log-msg.new-flash { border-color: rgba(59, 130, 246, 0.65); background: var(--card-3); }
-    .toast-bar { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--card-2); color: #fff; border: 1px solid rgba(59, 130, 246, 0.45); padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
-    .toast-bar.show { opacity: 1; }
+
+    .composer {
+      padding: 10px 12px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .composer input {
+      flex: 1;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    .composer input:focus {
+      border-color: var(--accent);
+    }
+
+    .composer button {
+      padding: 12px 18px;
+      border-radius: 12px;
+    }
+
+    .error-text {
+      color: #fca5a5;
+      font-size: 0.86rem;
+      min-height: 20px;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand"><div id="brandTitle" class="brand-title">سوالف</div></div>
+    <div class="brand">
+      <div class="brand-title">سوالف</div>
+    </div>
     <div class="header-badges">
       <div class="online-pill" title="المتصلون الآن">
         <span class="online-dot"></span>
@@ -168,27 +374,29 @@
       <div id="statusPill" class="status-pill">جارٍ التحضير...</div>
     </div>
   </header>
+
   <main>
     <section id="startScreen" class="screen start-screen active">
       <div class="hero-badge">دردشة نصية فورية وعشوائية</div>
       <h1>سوالف</h1>
-      <p class="desc">ابدأ محادثة نصية عشوائية مع شخص متصل الآن. بدون تسجيل أو تعقيد، ومع إمكانية الانتقال لشخص آخر في أي لحظة.</p>
+      <p class="desc">
+        ابدأ محادثة نصية عشوائية مع شخص متصل الآن. بدون تسجيل أو تعقيد، ومع إمكانية الانتقال لشخص آخر في أي لحظة.
+      </p>
       <button id="startBtn" class="btn btn-primary" disabled>ابدأ سوالف</button>
       <div id="startError" class="error-text"></div>
     </section>
+
     <section id="waitScreen" class="screen wait-screen">
       <div class="spinner"></div>
-      <div id="waitTitle" style="font-weight: 700; font-size: 1.05rem;">نبحث لك عن شخص متاح الآن...</div>
-      <div id="waitDesc" class="desc">ابقَ في الصفحة وسنربطك فوراً بمجرد توفر طرف آخر.</div>
+      <div style="font-weight: 700; font-size: 1.05rem;">نبحث لك عن شخص متاح الآن...</div>
+      <div class="desc">ابقَ في الصفحة وسنربطك فوراً بمجرد توفر طرف آخر.</div>
       <button id="cancelWaitBtn" class="btn btn-danger">إلغاء البحث</button>
     </section>
+
     <section id="chatScreen" class="screen">
       <div class="chat-toolbar">
-        <div id="partnerCountryTag" class="partner-country-tag">الطرف الآخر: —</div>
-        <div class="toolbar-actions">
-          <button id="nextBtn" class="btn btn-secondary">التالي (شخص آخر)</button>
-          <button id="leaveBtn" class="btn btn-danger">إنهاء المحادثة</button>
-        </div>
+        <button id="nextBtn" class="btn btn-secondary">التالي (شخص آخر)</button>
+        <button id="leaveBtn" class="btn btn-danger">إنهاء المحادثة</button>
       </div>
       <div id="messages" class="messages"></div>
       <div id="typingBar" class="typing-bar" aria-live="polite">
@@ -202,63 +410,23 @@
     </section>
   </main>
 
-  <div id="ownerAuthModal" class="modal-backdrop">
-    <form id="ownerAuthForm" class="modal-card">
-      <div style="font-weight: 850; font-size: 1.04rem;">دخول الأونر</div>
-      <input id="ownerEmailInput" class="modal-input" type="email" placeholder="البريد الإلكتروني..." autocomplete="email" required />
-      <input id="ownerPassInput" class="modal-input" type="password" placeholder="كلمة المرور..." autocomplete="current-password" required />
-      <div id="ownerAuthError" class="error-text"></div>
-      <div class="owner-row">
-        <button id="ownerLoginSubmitBtn" type="submit" class="btn btn-secondary">تسجيل الدخول</button>
-        <button type="button" id="closeAuthModalBtn" class="btn btn-danger">إغلاق</button>
-      </div>
-    </form>
-  </div>
-
-  <div id="ownerActionModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div id="actionModalTitle" style="font-weight: 850; font-size: 1.02rem;">قرار إداري</div>
-      <div id="actionModalDesc" class="desc" style="font-size: 0.88rem;"></div>
-      <input id="actionReasonInput" class="modal-input" type="text" placeholder="سبب القرار (اختياري)..." autocomplete="off" style="display:none;" />
-      <div id="actionModalError" class="error-text"></div>
-      <div class="owner-row">
-        <button id="confirmActionBtn" type="button" class="btn btn-danger btn-mini">تأكيد القرار</button>
-        <button id="cancelActionBtn" type="button" class="btn btn-secondary btn-mini">إلغاء</button>
-      </div>
-    </div>
-  </div>
-
-  <section id="ownerPanel" class="owner-panel">
-    <div class="owner-header">
-      <div style="font-weight: 850; font-size: 1.02rem;">غرفة قيادة الأونر — سوالف</div>
-      <div class="toolbar-actions">
-        <button id="refreshOwnerBtn" type="button" class="btn btn-secondary btn-mini">تحديث</button>
-        <button id="ownerLogoutBtn" type="button" class="btn btn-warn btn-mini">تسجيل خروج</button>
-        <button id="closeOwnerPanelBtn" type="button" class="btn btn-danger btn-mini">إغلاق اللوحة</button>
-      </div>
-    </div>
-    <div class="owner-stats-strip">
-      <span id="statLiveRooms" class="stat-chip">نشطة: 0</span>
-      <span id="statEndedRooms" class="stat-chip">منتهية: 0</span>
-      <span id="statBannedCount" class="stat-chip">محظورون: 0</span>
-    </div>
-    <div class="owner-tabs">
-      <button id="tabAllRooms" type="button" class="tab-btn active">كل الغرف</button>
-      <button id="tabActiveRooms" type="button" class="tab-btn">النشطة</button>
-      <button id="tabEndedRooms" type="button" class="tab-btn">المنتهية</button>
-      <button id="tabBannedUsers" type="button" class="tab-btn">المحظورون</button>
-    </div>
-    <div id="ownerBody" class="owner-body"></div>
-  </section>
-
-  <div id="toastBar" class="toast-bar"></div>
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
-      getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDocs,
-      onSnapshot, query, where, limit, orderBy, serverTimestamp
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      where,
+      limit,
+      orderBy,
+      runTransaction,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -271,21 +439,14 @@
       measurementId: "G-QLDW4RJ9JP"
     };
 
-    const OWNER_UID = "SBSsQznLTacRf3gGHJNfMs5QnQw1";
-    const BANNED_UIDS = new Set([]);
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const HEARTBEAT_MS = 4000;
-    const STALE_TIMEOUT_MS = 30000;
-
     const statusPill = document.getElementById("statusPill");
     const onlineCountEl = document.getElementById("onlineCount");
-    const partnerCountryTag = document.getElementById("partnerCountryTag");
     const startScreen = document.getElementById("startScreen");
     const waitScreen = document.getElementById("waitScreen");
-    const waitDesc = document.getElementById("waitDesc");
     const chatScreen = document.getElementById("chatScreen");
     const startBtn = document.getElementById("startBtn");
     const startError = document.getElementById("startError");
@@ -298,86 +459,16 @@
     const messageInput = document.getElementById("messageInput");
     const sendBtn = document.getElementById("sendBtn");
 
-    const ownerAuthModal = document.getElementById("ownerAuthModal");
-    const ownerAuthForm = document.getElementById("ownerAuthForm");
-    const ownerEmailInput = document.getElementById("ownerEmailInput");
-    const ownerPassInput = document.getElementById("ownerPassInput");
-    const ownerLoginSubmitBtn = document.getElementById("ownerLoginSubmitBtn");
-    const ownerAuthError = document.getElementById("ownerAuthError");
-    const closeAuthModalBtn = document.getElementById("closeAuthModalBtn");
-    const ownerActionModal = document.getElementById("ownerActionModal");
-    const actionModalTitle = document.getElementById("actionModalTitle");
-    const actionModalDesc = document.getElementById("actionModalDesc");
-    const actionReasonInput = document.getElementById("actionReasonInput");
-    const actionModalError = document.getElementById("actionModalError");
-    const confirmActionBtn = document.getElementById("confirmActionBtn");
-    const cancelActionBtn = document.getElementById("cancelActionBtn");
-    const ownerPanel = document.getElementById("ownerPanel");
-    const refreshOwnerBtn = document.getElementById("refreshOwnerBtn");
-    const ownerLogoutBtn = document.getElementById("ownerLogoutBtn");
-    const closeOwnerPanelBtn = document.getElementById("closeOwnerPanelBtn");
-    const statLiveRooms = document.getElementById("statLiveRooms");
-    const statEndedRooms = document.getElementById("statEndedRooms");
-    const statBannedCount = document.getElementById("statBannedCount");
-    const tabAllRooms = document.getElementById("tabAllRooms");
-    const tabActiveRooms = document.getElementById("tabActiveRooms");
-    const tabEndedRooms = document.getElementById("tabEndedRooms");
-    const tabBannedUsers = document.getElementById("tabBannedUsers");
-    const ownerBody = document.getElementById("ownerBody");
-    const toastBar = document.getElementById("toastBar");
-
-    const TIMEZONE_COUNTRY_MAP = {
-      "Asia/Riyadh": "السعودية", "Asia/Jeddah": "السعودية", "Asia/Dubai": "الإمارات",
-      "Asia/Kuwait": "الكويت", "Asia/Qatar": "قطر", "Asia/Bahrain": "البحرين",
-      "Asia/Muscat": "عُمان", "Africa/Cairo": "مصر", "Asia/Amman": "الأردن",
-      "Asia/Damascus": "سوريا", "Asia/Baghdad": "العراق", "Africa/Casablanca": "المغرب",
-      "Africa/Algiers": "الجزائر", "Africa/Tunis": "تونس", "Asia/Beirut": "لبنان",
-      "Asia/Gaza": "فلسطين", "Asia/Hebron": "فلسطين", "Asia/Aden": "اليمن",
-      "Africa/Tripoli": "ليبيا", "Africa/Khartoum": "السودان", "Africa/Nouakchott": "موريتانيا",
-      "Africa/Mogadishu": "الصومال", "Africa/Djibouti": "جيبوتي", "Indian/Comoro": "جزر القمر",
-      "Asia/Istanbul": "تركيا", "Europe/London": "بريطانيا", "Europe/Paris": "فرنسا",
-      "Europe/Berlin": "ألمانيا", "Europe/Madrid": "إسبانيا", "Europe/Rome": "إيطاليا",
-      "America/New_York": "أمريكا", "America/Chicago": "أمريكا", "America/Denver": "أمريكا",
-      "America/Los_Angeles": "أمريكا", "America/Toronto": "كندا", "Asia/Tokyo": "اليابان",
-      "Asia/Seoul": "كوريا الجنوبية", "Asia/Shanghai": "الصين", "Asia/Kolkata": "الهند",
-      "Asia/Karachi": "باكستان", "Asia/Jakarta": "إندونيسيا", "Asia/Kuala_Lumpur": "ماليزيا",
-      "Australia/Sydney": "أستراليا"
-    };
-
-    function detectCountryAutomatically() {
-      try {
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-        if (TIMEZONE_COUNTRY_MAP[tz]) return TIMEZONE_COUNTRY_MAP[tz];
-        if (tz.includes("/")) {
-          const place = tz.split("/").pop().replace(/_/g, " ");
-          if (place) return place;
-        }
-      } catch (_) {}
-      return "دولة أخرى";
-    }
-
-    const myAutoCountry = detectCountryAutomatically();
     let currentUser = null;
     let currentRoomId = null;
     let searchSessionId = 0;
     let isMatching = false;
-    let isCreatingRoom = false;
-    const triedPartnersInSession = new Set();
+    let isClaimingPartner = false;
     let typingStopTimer = null;
     let waitPingTimer = null;
     let lastTypingState = false;
     let roomEndedHandled = false;
     const renderedMessageIds = new Set();
-
-    let isOwnerUnlocked = false;
-    let currentOwnerTab = "all";
-    let inspectedRoom = null;
-    let inspectedLiveWatch = false;
-    let seenInspectorMsgIds = new Set();
-    let unsubInspectedRoom = null;
-    let unsubInspectedMsgs = null;
-    let unsubBannedDocs = null;
-    let pendingActionCallback = null;
 
     let unsubRoom = null;
     let unsubMessages = null;
@@ -385,161 +476,6 @@
     let unsubQueuePool = null;
     let unsubOnline = null;
     let heartbeatTimer = null;
-    let toastTimer = null;
-
-    function showToast(text) {
-      toastBar.textContent = text;
-      toastBar.classList.add("show");
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastBar.classList.remove("show"), 1900);
-    }
-
-    function copyText(text) {
-      if (!text) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast("تم النسخ")).catch(() => {});
-      }
-    }
-
-    function openActionModal({ title, desc, requireReason = false, confirmLabel = "تأكيد", confirmClass = "btn-danger", onConfirm }) {
-      actionModalTitle.textContent = title;
-      actionModalDesc.textContent = desc;
-      actionModalError.textContent = "";
-      actionReasonInput.value = "";
-      actionReasonInput.style.display = requireReason ? "block" : "none";
-      confirmActionBtn.textContent = confirmLabel;
-      confirmActionBtn.className = `btn ${confirmClass} btn-mini`;
-      pendingActionCallback = onConfirm;
-      ownerActionModal.classList.add("open");
-      if (requireReason) setTimeout(() => actionReasonInput.focus(), 50);
-    }
-
-    function closeActionModal() {
-      pendingActionCallback = null;
-      ownerActionModal.classList.remove("open");
-    }
-
-    cancelActionBtn.addEventListener("click", closeActionModal);
-    confirmActionBtn.addEventListener("click", async () => {
-      if (!pendingActionCallback) return;
-      const fn = pendingActionCallback;
-      const reason = actionReasonInput.value.trim();
-      closeActionModal();
-      await fn(reason);
-    });
-
-    function openOwnerFlow() {
-      if (isOwnerUnlocked) {
-        ownerPanel.classList.add("open");
-        setOwnerTab(currentOwnerTab);
-      } else {
-        ownerAuthError.textContent = "";
-        ownerPassInput.value = "";
-        ownerAuthModal.classList.add("open");
-        setTimeout(() => ownerEmailInput.focus(), 50);
-      }
-    }
-
-    function isUserBanned(uid) {
-      return Boolean(uid && BANNED_UIDS.has(uid));
-    }
-
-    function enforceBanIfNeeded() {
-      if (!currentUser || !isUserBanned(currentUser.uid)) return false;
-      searchSessionId++;
-      isMatching = false;
-      isCreatingRoom = false;
-      clearListeners();
-      removeFromQueue();
-      startBtn.disabled = true;
-      messageInput.disabled = true;
-      sendBtn.disabled = true;
-      showScreen("start");
-      setStatus("محظور", "");
-      startError.textContent = "تم حظر هذا الحساب من استخدام الدردشة.";
-      return true;
-    }
-
-    function updateStatsStrip(rooms = []) {
-      let live = 0;
-      let ended = 0;
-      rooms.forEach((r) => {
-        if (r.active !== false) live++;
-        else ended++;
-      });
-      statLiveRooms.textContent = `نشطة: ${live}`;
-      statEndedRooms.textContent = `منتهية: ${ended}`;
-      statBannedCount.textContent = `محظورون: ${BANNED_UIDS.size}`;
-    }
-
-    function startBanListener() {
-      if (unsubBannedDocs) unsubBannedDocs();
-      unsubBannedDocs = onSnapshot(collection(db, "bannedUsers"), (snap) => {
-        BANNED_UIDS.clear();
-        snap.forEach((d) => BANNED_UIDS.add(d.id));
-        statBannedCount.textContent = `محظورون: ${BANNED_UIDS.size}`;
-        enforceBanIfNeeded();
-        if (ownerPanel.classList.contains("open") && currentOwnerTab === "banned") {
-          renderBannedList();
-        }
-      }, () => {});
-    }
-
-    async function banUid(uid, reason = "إساءة في الدردشة") {
-      if (!uid) return;
-      BANNED_UIDS.add(uid);
-      statBannedCount.textContent = `محظورون: ${BANNED_UIDS.size}`;
-      try {
-        await setDoc(doc(db, "bannedUsers", uid), {
-          uid,
-          reason: reason || "مخالفة في الدردشة",
-          bannedAt: serverTimestamp()
-        });
-        await deleteDoc(doc(db, "waiting", uid)).catch(() => {});
-        await deleteDoc(doc(db, "online", uid)).catch(() => {});
-        showToast("تم تبنيد الحساب فوراً");
-      } catch (_) {
-        showToast("تعذر حفظ التبنيد");
-      }
-    }
-
-    async function unbanUid(uid) {
-      if (!uid) return;
-      BANNED_UIDS.delete(uid);
-      statBannedCount.textContent = `محظورون: ${BANNED_UIDS.size}`;
-      try {
-        await deleteDoc(doc(db, "bannedUsers", uid));
-        showToast("تم فك التبنيد");
-        if (currentOwnerTab === "banned") renderBannedList();
-      } catch (_) {
-        showToast("تعذر فك التبنيد");
-      }
-    }
-
-    async function forceCloseRoom(roomId, reason = "تم إنهاء الغرفة بقرار الأونر") {
-      if (!roomId) return;
-      try {
-        await updateDoc(doc(db, "rooms", roomId), {
-          active: false,
-          leftBy: "OWNER_DECISION",
-          endedAt: serverTimestamp(),
-          ownerNote: reason
-        });
-        showToast("تم إنهاء الغرفة بقرار الأونر");
-      } catch (_) {
-        showToast("تعذر إنهاء الغرفة");
-      }
-    }
-
-    async function deleteMessageFromRoom(roomId, msgId) {
-      if (!roomId || !msgId) return;
-      try {
-        await deleteDoc(doc(db, "rooms", roomId, "messages", msgId));
-        showToast("تم حذف الرسالة");
-      } catch (_) {
-        showToast("تعذر حذف الرسالة");
-      }
-    }
 
     function setStatus(text, type = "") {
       statusPill.textContent = text;
@@ -550,6 +486,7 @@
       startScreen.classList.remove("active");
       waitScreen.classList.remove("active");
       chatScreen.classList.remove("active");
+
       if (screenName === "start") startScreen.classList.add("active");
       if (screenName === "wait") waitScreen.classList.add("active");
       if (screenName === "chat") chatScreen.classList.add("active");
@@ -570,6 +507,7 @@
     function addChatMessage(id, text, isMe) {
       if (id && renderedMessageIds.has(id)) return;
       if (id) renderedMessageIds.add(id);
+
       const div = document.createElement("div");
       div.className = "msg " + (isMe ? "me" : "them");
       div.textContent = text;
@@ -579,10 +517,12 @@
 
     function setMyTyping(isTyping, roomIdOverride = null) {
       const roomId = roomIdOverride || currentRoomId;
-      if (!currentUser || !roomId || roomEndedHandled || isUserBanned(currentUser.uid)) return;
+      if (!currentUser || !roomId || roomEndedHandled) return;
       if (lastTypingState === isTyping && !roomIdOverride) return;
       lastTypingState = isTyping;
-      updateDoc(doc(db, "rooms", roomId), { [`typing.${currentUser.uid}`]: isTyping }).catch(() => {});
+      updateDoc(doc(db, "rooms", roomId), {
+        [`typing.${currentUser.uid}`]: isTyping
+      }).catch(() => {});
     }
 
     function endRoomUI(message, statusText = "انتهت المحادثة") {
@@ -596,14 +536,20 @@
     }
 
     function clearMatchingListeners() {
-      if (waitPingTimer) { clearInterval(waitPingTimer); waitPingTimer = null; }
+      if (waitPingTimer) {
+        clearInterval(waitPingTimer);
+        waitPingTimer = null;
+      }
       if (unsubWaitingDoc) { unsubWaitingDoc(); unsubWaitingDoc = null; }
       if (unsubQueuePool) { unsubQueuePool(); unsubQueuePool = null; }
     }
 
     function clearListeners() {
       clearMatchingListeners();
-      if (typingStopTimer) { clearTimeout(typingStopTimer); typingStopTimer = null; }
+      if (typingStopTimer) {
+        clearTimeout(typingStopTimer);
+        typingStopTimer = null;
+      }
       if (unsubRoom) { unsubRoom(); unsubRoom = null; }
       if (unsubMessages) { unsubMessages(); unsubMessages = null; }
       setPartnerTyping(false);
@@ -611,10 +557,9 @@
     }
 
     function updatePresence() {
-      if (!currentUser || isUserBanned(currentUser.uid)) return;
+      if (!currentUser) return;
       setDoc(doc(db, "online", currentUser.uid), {
         uid: currentUser.uid,
-        country: myAutoCountry,
         lastSeen: Date.now()
       }).catch(() => {});
     }
@@ -622,26 +567,29 @@
     function startPresenceTracking() {
       updatePresence();
       if (heartbeatTimer) clearInterval(heartbeatTimer);
-      heartbeatTimer = setInterval(updatePresence, HEARTBEAT_MS);
+      heartbeatTimer = setInterval(updatePresence, 15000);
+
       if (unsubOnline) unsubOnline();
       unsubOnline = onSnapshot(collection(db, "online"), (snapshot) => {
         const now = Date.now();
         let activeUsers = 0;
         snapshot.forEach((d) => {
           const data = d.data();
-          if (data.lastSeen && (now - data.lastSeen < STALE_TIMEOUT_MS) && !isUserBanned(d.id)) {
+          if (data.lastSeen && now - data.lastSeen < 45000) {
             activeUsers++;
           }
         });
-        onlineCountEl.textContent = Math.max(activeUsers, currentUser && !isUserBanned(currentUser.uid) ? 1 : 0);
+        onlineCountEl.textContent = Math.max(activeUsers, currentUser ? 1 : 0);
       }, () => {
-        onlineCountEl.textContent = currentUser && !isUserBanned(currentUser.uid) ? "1" : "0";
+        onlineCountEl.textContent = currentUser ? "1" : "0";
       });
     }
 
     async function removeFromQueue() {
       if (!currentUser) return;
-      try { await deleteDoc(doc(db, "waiting", currentUser.uid)); } catch (_) {}
+      try {
+        await deleteDoc(doc(db, "waiting", currentUser.uid));
+      } catch (_) {}
     }
 
     async function leaveCurrentRoom(notifyPartner = true) {
@@ -650,6 +598,7 @@
       roomEndedHandled = true;
       messageInput.disabled = true;
       sendBtn.disabled = true;
+
       if (roomId && currentUser && notifyPartner) {
         try {
           await updateDoc(doc(db, "rooms", roomId), {
@@ -672,49 +621,47 @@
       if (unsubMessages) { unsubMessages(); unsubMessages = null; }
 
       isMatching = false;
-      isCreatingRoom = false;
+      isClaimingPartner = false;
       roomEndedHandled = false;
       startBtn.disabled = false;
       nextBtn.disabled = false;
       currentRoomId = roomId;
       renderedMessageIds.clear();
       messagesEl.innerHTML = "";
-      partnerCountryTag.textContent = "الطرف الآخر: —";
       messageInput.disabled = false;
       sendBtn.disabled = false;
       messageInput.focus();
+
       showScreen("chat");
       setStatus("متصل بشخص", "connected");
       addSystemMessage("تم الاتصال! ابدأ السوالف الآن.");
 
-      deleteDoc(doc(db, "waiting", currentUser.uid)).catch(() => {});
-
       const roomRef = doc(db, "rooms", roomId);
-      let announcedCountry = false;
-
       unsubRoom = onSnapshot(roomRef, (snap) => {
         if (currentRoomId !== roomId) return;
-        if (!snap.exists()) { endRoomUI("انتهت المحادثة."); return; }
+
+        if (!snap.exists()) {
+          endRoomUI("انتهت المحادثة.");
+          return;
+        }
+
         const data = snap.data();
-        const countriesMap = data.countries || {};
-        const otherCountryEntry = Object.entries(countriesMap).find(([uid]) => uid !== currentUser.uid);
-        const otherCountry = otherCountryEntry ? otherCountryEntry[1] : "دولة أخرى";
-        partnerCountryTag.textContent = "الطرف الآخر: " + otherCountry;
-        if (!announcedCountry && otherCountryEntry) {
-          announcedCountry = true;
-          addSystemMessage("الطرف الآخر من: " + otherCountry);
-        }
         const typingMap = data.typing || {};
-        const otherTyping = Object.entries(typingMap).some(([uid, val]) => uid !== currentUser.uid && Boolean(val));
+        const otherTyping = Object.entries(typingMap).some(
+          ([uid, val]) => uid !== currentUser.uid && Boolean(val)
+        );
         setPartnerTyping(otherTyping && data.active !== false && !roomEndedHandled);
+
         if (data.active === false && data.leftBy && data.leftBy !== currentUser.uid) {
-          endRoomUI("انتهت المحادثة. اضغط «التالي» للبحث عن شخص آخر.", "انتهت المحادثة");
+          endRoomUI("الطرف الآخر غادر المحادثة. اضغط «التالي» للبحث عن شخص آخر.", "غادر الطرف الآخر");
         }
-      }, (err) => {
-        endRoomUI("خطأ في قراءة الغرفة: " + (err?.code || "permission-denied"));
       });
 
-      const msgsQuery = query(collection(db, "rooms", roomId, "messages"), orderBy("clientTime", "asc"));
+      const msgsQuery = query(
+        collection(db, "rooms", roomId, "messages"),
+        orderBy("clientTime", "asc")
+      );
+
       unsubMessages = onSnapshot(msgsQuery, { includeMetadataChanges: true }, (snapshot) => {
         if (currentRoomId !== roomId) return;
         snapshot.docChanges().forEach((change) => {
@@ -723,99 +670,111 @@
             addChatMessage(change.doc.id, msg.text || "", msg.senderId === currentUser.uid);
           }
         });
-      }, (err) => {
-        addSystemMessage("خطأ في تحميل الرسائل: " + (err?.code || "permission-denied"));
       });
     }
 
-    async function createRoomWithPartner(partnerId, partnerCountry, sessionId) {
-      if (!currentUser || isUserBanned(currentUser.uid) || isUserBanned(partnerId)) return false;
-      if (!isMatching || currentRoomId || isCreatingRoom) return false;
-      if (sessionId !== searchSessionId || !partnerId || partnerId === currentUser.uid) return false;
+    async function claimCandidateAtomically(partnerId, sessionId) {
+      if (!currentUser || !isMatching || currentRoomId || isClaimingPartner) return false;
+      if (sessionId !== searchSessionId) return false;
+      if (!partnerId || partnerId === currentUser.uid) return false;
 
-      isCreatingRoom = true;
-      const newRoomRef = doc(collection(db, "rooms"));
-      const partnerWaitRef = doc(db, "waiting", partnerId);
+      isClaimingPartner = true;
       const myWaitRef = doc(db, "waiting", currentUser.uid);
+      const partnerWaitRef = doc(db, "waiting", partnerId);
+      const newRoomRef = doc(collection(db, "rooms"));
 
       try {
-        await setDoc(newRoomRef, {
-          users: [currentUser.uid, partnerId],
-          countries: {
-            [currentUser.uid]: myAutoCountry,
-            [partnerId]: partnerCountry || "دولة أخرى"
-          },
-          active: true,
-          leftBy: null,
-          endedAt: null,
-          typing: {
-            [currentUser.uid]: false,
-            [partnerId]: false
-          },
-          createdAt: serverTimestamp()
+        const resultRoomId = await runTransaction(db, async (tx) => {
+          if (sessionId !== searchSessionId) return null;
+
+          const [mySnap, partnerSnap] = await Promise.all([
+            tx.get(myWaitRef),
+            tx.get(partnerWaitRef)
+          ]);
+
+          if (mySnap.exists()) {
+            const mData = mySnap.data();
+            if (mData.status === "matched" && mData.roomId) {
+              return mData.roomId;
+            }
+          }
+
+          if (!partnerSnap.exists()) return null;
+          const pData = partnerSnap.data();
+          const isFresh = !pData.updatedAt || (Date.now() - pData.updatedAt < 45000);
+          if (pData.status !== "waiting" || !isFresh) return null;
+
+          tx.set(newRoomRef, {
+            users: [currentUser.uid, partnerId],
+            active: true,
+            typing: {
+              [currentUser.uid]: false,
+              [partnerId]: false
+            },
+            createdAt: serverTimestamp()
+          });
+
+          tx.update(partnerWaitRef, {
+            status: "matched",
+            roomId: newRoomRef.id,
+            matchedWith: currentUser.uid,
+            updatedAt: Date.now()
+          });
+
+          tx.set(myWaitRef, {
+            uid: currentUser.uid,
+            status: "matched",
+            roomId: newRoomRef.id,
+            matchedWith: partnerId,
+            sessionId,
+            updatedAt: Date.now()
+          });
+
+          return newRoomRef.id;
         });
 
-        await updateDoc(partnerWaitRef, {
-          status: "matched",
-          roomId: newRoomRef.id,
-          matchedWith: currentUser.uid,
-          updatedAt: Date.now()
-        });
-
-        await setDoc(myWaitRef, {
-          uid: currentUser.uid,
-          country: myAutoCountry,
-          status: "matched",
-          roomId: newRoomRef.id,
-          matchedWith: partnerId,
-          sessionId,
-          updatedAt: Date.now()
-        });
-
-        if (sessionId === searchSessionId && !currentRoomId) {
-          attachRoomListeners(newRoomRef.id, sessionId);
+        if (resultRoomId && sessionId === searchSessionId) {
+          attachRoomListeners(resultRoomId, sessionId);
+          deleteDoc(myWaitRef).catch(() => {});
           return true;
         }
-      } catch (err) {
-        if (waitDesc) {
-          waitDesc.textContent = "تعذر إنشاء الغرفة (" + (err?.code || "خطأ") + ") — جاري إعادة المحاولة...";
-        }
+      } catch (_) {
       } finally {
-        isCreatingRoom = false;
+        isClaimingPartner = false;
       }
+
       return false;
     }
 
     async function findOrWaitForPartner() {
-      if (!currentUser || enforceBanIfNeeded()) return;
+      if (!currentUser) return;
       const sessionId = ++searchSessionId;
       isMatching = true;
-      isCreatingRoom = false;
-      triedPartnersInSession.clear();
+      isClaimingPartner = false;
       startBtn.disabled = true;
       nextBtn.disabled = true;
       startError.textContent = "";
-      if (waitDesc) waitDesc.textContent = "ابقَ في الصفحة وسنربطك فوراً بمجرد توفر طرف آخر.";
-      updatePresence();
 
-      try { await leaveCurrentRoom(true); } catch (_) {}
+      try {
+        await leaveCurrentRoom(true);
+      } catch (_) {}
       if (sessionId !== searchSessionId) return;
 
       showScreen("wait");
       setStatus("جارٍ البحث...", "searching");
+
       const myWaitRef = doc(db, "waiting", currentUser.uid);
 
       try {
         await setDoc(myWaitRef, {
           uid: currentUser.uid,
-          country: myAutoCountry,
           status: "waiting",
           roomId: null,
           matchedWith: null,
           sessionId,
           updatedAt: Date.now()
         });
-      } catch (err) {
+      } catch (_) {
         if (sessionId !== searchSessionId) return;
         clearMatchingListeners();
         isMatching = false;
@@ -823,7 +782,7 @@
         nextBtn.disabled = false;
         showScreen("start");
         setStatus("متصل", "connected");
-        startError.textContent = "تعذر بدء البحث: " + (err?.code || "تحقق من Firestore Rules");
+        startError.textContent = "تعذر بدء البحث حالياً، حاول مرة أخرى.";
         return;
       }
 
@@ -831,482 +790,60 @@
 
       waitPingTimer = setInterval(() => {
         if (sessionId !== searchSessionId || !isMatching || currentRoomId) return;
-        updateDoc(myWaitRef, { updatedAt: Date.now(), country: myAutoCountry }).catch(() => {});
-        updatePresence();
-      }, HEARTBEAT_MS);
+        updateDoc(myWaitRef, { updatedAt: Date.now() }).catch(() => {});
+      }, 10000);
 
       unsubWaitingDoc = onSnapshot(myWaitRef, (d) => {
         if (sessionId !== searchSessionId || !d.exists() || currentRoomId) return;
         const data = d.data();
-        if (data.status === "matched" && data.roomId && !isUserBanned(data.matchedWith)) {
+        if (data.status === "matched" && data.roomId) {
           attachRoomListeners(data.roomId, sessionId);
+          deleteDoc(myWaitRef).catch(() => {});
         }
-      }, (err) => {
-        if (waitDesc) waitDesc.textContent = "خطأ في الاستماع للانتظار: " + (err?.code || "");
       });
 
-      const poolQuery = query(collection(db, "waiting"), where("status", "==", "waiting"), limit(25));
+      const poolQuery = query(
+        collection(db, "waiting"),
+        where("status", "==", "waiting"),
+        limit(20)
+      );
+
       unsubQueuePool = onSnapshot(poolQuery, async (snapshot) => {
-        if (sessionId !== searchSessionId || !isMatching || currentRoomId || isCreatingRoom) return;
+        if (sessionId !== searchSessionId || !isMatching || currentRoomId || isClaimingPartner) return;
+
         const now = Date.now();
         const candidates = [];
-
         snapshot.forEach((d) => {
-          if (d.id !== currentUser.uid && !isUserBanned(d.id) && !triedPartnersInSession.has(d.id)) {
+          if (d.id !== currentUser.uid) {
             const data = d.data();
-            const isFresh = data.updatedAt && (now - data.updatedAt < STALE_TIMEOUT_MS);
+            const isFresh = !data.updatedAt || (now - data.updatedAt < 45000);
             if (data.status === "waiting" && isFresh) {
-              candidates.push({ id: d.id, country: data.country || "دولة أخرى" });
+              candidates.push(d.id);
             }
           }
         });
 
-        if (!candidates.length) return;
+        if (candidates.length === 0) return;
 
         for (let i = candidates.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
         }
 
-        for (const candidate of candidates) {
+        for (const candidateId of candidates) {
           if (sessionId !== searchSessionId || !isMatching || currentRoomId) break;
-          triedPartnersInSession.add(candidate.id);
-          const ok = await createRoomWithPartner(candidate.id, candidate.country, sessionId);
-          if (ok) break;
-        }
-      }, (err) => {
-        if (waitDesc) waitDesc.textContent = "خطأ في قراءة قائمة المنتظرين: " + (err?.code || "");
-      });
-    }
-
-    function stopInspectedWatchers() {
-      if (unsubInspectedRoom) { unsubInspectedRoom(); unsubInspectedRoom = null; }
-      if (unsubInspectedMsgs) { unsubInspectedMsgs(); unsubInspectedMsgs = null; }
-    }
-
-    function setOwnerTab(tab) {
-      currentOwnerTab = tab;
-      inspectedRoom = null;
-      inspectedLiveWatch = false;
-      seenInspectorMsgIds.clear();
-      stopInspectedWatchers();
-      tabAllRooms.classList.toggle("active", tab === "all");
-      tabActiveRooms.classList.toggle("active", tab === "active");
-      tabEndedRooms.classList.toggle("active", tab === "ended");
-      tabBannedUsers.classList.toggle("active", tab === "banned");
-      if (tab === "banned") renderBannedList();
-      else loadRoomsList();
-    }
-
-    async function loadRoomsList() {
-      if (!isOwnerUnlocked) return;
-      inspectedRoom = null;
-      inspectedLiveWatch = false;
-      stopInspectedWatchers();
-      ownerBody.innerHTML = `<div class="desc">جارٍ جلب الغرف...</div>`;
-      try {
-        const snap = await getDocs(query(collection(db, "rooms"), limit(30)));
-        const allRooms = [];
-        snap.forEach((d) => allRooms.push({ id: d.id, ...d.data() }));
-        updateStatsStrip(allRooms);
-        const filtered = allRooms.filter((r) => {
-          const isLive = r.active !== false;
-          if (currentOwnerTab === "active") return isLive;
-          if (currentOwnerTab === "ended") return !isLive;
-          return true;
-        });
-        if (!filtered.length) {
-          ownerBody.innerHTML = `<div class="desc">لا توجد غرف مطابقة حالياً.</div>`;
-          return;
-        }
-        ownerBody.innerHTML = "";
-        filtered.forEach((room) => {
-          const users = Array.isArray(room.users) ? room.users : [];
-          const countries = room.countries || {};
-          const isLive = room.active !== false;
-          const card = document.createElement("div");
-          card.className = "owner-card";
-          const top = document.createElement("div");
-          top.className = "owner-row";
-          top.innerHTML = `<span class="${isLive ? "badge-live" : "badge-ended"}">${isLive ? "نشطة الآن" : "منتهية"}</span><span class="uid-chip">غرفة: ${room.id}</span>`;
-          const info = document.createElement("div");
-          info.style.fontSize = "0.85rem";
-          info.style.color = "var(--muted)";
-          info.textContent = users.length ? users.map((u) => `${countries[u] || "دولة أخرى"}`).join(" × ") : "بدون أطراف";
-          const actions = document.createElement("div");
-          actions.className = "owner-row";
-          const openBtn = document.createElement("button");
-          openBtn.type = "button";
-          openBtn.className = "btn btn-secondary btn-mini";
-          openBtn.textContent = "دخول ومراقبة الغرفة";
-          openBtn.addEventListener("click", () => openRoomInspector(room));
-          if (isLive) {
-            const closeRoomBtn = document.createElement("button");
-            closeRoomBtn.type = "button";
-            closeRoomBtn.className = "btn btn-warn btn-mini";
-            closeRoomBtn.textContent = "إنهاء الغرفة بقرار";
-            closeRoomBtn.addEventListener("click", () => {
-              openActionModal({
-                title: "إنهاء الغرفة بقرار الأونر",
-                desc: `سيتم إنهاء الغرفة ${room.id} فوراً لجميع أطرافها.`,
-                requireReason: true,
-                confirmLabel: "إنهاء الآن",
-                confirmClass: "btn-warn",
-                onConfirm: async (reason) => {
-                  await forceCloseRoom(room.id, reason);
-                  loadRoomsList();
-                }
-              });
-            });
-            actions.appendChild(closeRoomBtn);
-          }
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "btn btn-danger btn-mini";
-          delBtn.textContent = "حذف الغرفة";
-          delBtn.addEventListener("click", () => {
-            openActionModal({
-              title: "حذف الغرفة نهائياً",
-              desc: `هل تريد حذف الغرفة ${room.id} من السجلات؟`,
-              confirmLabel: "حذف الغرفة",
-              confirmClass: "btn-danger",
-              onConfirm: async () => {
-                await deleteDoc(doc(db, "rooms", room.id)).catch(() => {});
-                showToast("تم حذف الغرفة");
-                loadRoomsList();
-              }
-            });
-          });
-          actions.appendChild(openBtn);
-          actions.appendChild(delBtn);
-          card.appendChild(top);
-          card.appendChild(info);
-          card.appendChild(actions);
-          ownerBody.appendChild(card);
-        });
-      } catch (_) {
-        ownerBody.innerHTML = `<div class="error-text">تعذر قراءة الغرف من Firestore.</div>`;
-      }
-    }
-
-    function renderRoomMessages(msgsDocs, roomData, highlightNew = false) {
-      const logBox = document.getElementById("inspectorMessagesBox");
-      if (!logBox) return;
-      logBox.innerHTML = "";
-      if (!msgsDocs.length) {
-        logBox.innerHTML = `<div class="desc">لا توجد رسائل مسجلة في هذه الغرفة.</div>`;
-        return;
-      }
-      const countries = roomData.countries || {};
-      msgsDocs.forEach((mDoc) => {
-        const m = mDoc.data();
-        const sender = m.senderId || "غير معروف";
-        const banned = isUserBanned(sender);
-        const isFreshMsg = highlightNew && !seenInspectorMsgIds.has(mDoc.id);
-        seenInspectorMsgIds.add(mDoc.id);
-        const row = document.createElement("div");
-        row.className = "log-msg" + (isFreshMsg ? " new-flash" : "");
-        const head = document.createElement("div");
-        head.className = "owner-row";
-        const meta = document.createElement("span");
-        meta.style.fontSize = "0.78rem";
-        meta.style.color = "#93c5fd";
-        meta.textContent = `${countries[sender] || "دولة أخرى"} — ${sender}`;
-        const btns = document.createElement("div");
-        btns.className = "toolbar-actions";
-        const copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "btn btn-secondary btn-mini";
-        copyBtn.textContent = "نسخ UID";
-        copyBtn.addEventListener("click", () => copyText(sender));
-        const banBtn = document.createElement("button");
-        banBtn.type = "button";
-        banBtn.className = banned ? "btn btn-secondary btn-mini" : "btn btn-danger btn-mini";
-        banBtn.textContent = banned ? "مبنّد" : "تبنيد فوري";
-        banBtn.disabled = banned;
-        banBtn.addEventListener("click", () => {
-          openActionModal({
-            title: "تبنيد فوري للمسيء",
-            desc: `تأكيد تبنيد الحساب: ${sender}`,
-            requireReason: true,
-            confirmLabel: "تنفيذ التبنيد",
-            confirmClass: "btn-danger",
-            onConfirm: async (reason) => {
-              await banUid(sender, reason || "إساءة في المحادثة");
-              banBtn.textContent = "مبنّد";
-              banBtn.disabled = true;
-            }
-          });
-        });
-        const delMsgBtn = document.createElement("button");
-        delMsgBtn.type = "button";
-        delMsgBtn.className = "btn btn-warn btn-mini";
-        delMsgBtn.textContent = "حذف الرسالة";
-        delMsgBtn.addEventListener("click", async () => {
-          await deleteMessageFromRoom(roomData.id, mDoc.id);
-          row.remove();
-        });
-        btns.appendChild(copyBtn);
-        btns.appendChild(banBtn);
-        btns.appendChild(delMsgBtn);
-        head.appendChild(meta);
-        head.appendChild(btns);
-        const body = document.createElement("div");
-        body.style.fontSize = "0.94rem";
-        body.style.lineHeight = "1.55";
-        body.textContent = m.text || "";
-        row.appendChild(head);
-        row.appendChild(body);
-        logBox.appendChild(row);
-      });
-      logBox.scrollTop = logBox.scrollHeight;
-    }
-
-    async function openRoomInspector(room) {
-      inspectedRoom = room;
-      inspectedLiveWatch = false;
-      seenInspectorMsgIds.clear();
-      stopInspectedWatchers();
-      ownerBody.innerHTML = "";
-      const topCard = document.createElement("div");
-      topCard.className = "owner-card";
-      const bar = document.createElement("div");
-      bar.className = "owner-row";
-      const backBtn = document.createElement("button");
-      backBtn.type = "button";
-      backBtn.className = "btn btn-secondary btn-mini";
-      backBtn.textContent = "رجوع للغرف";
-      backBtn.addEventListener("click", () => loadRoomsList());
-      const watchBadge = document.createElement("span");
-      watchBadge.className = "badge-ended";
-      watchBadge.textContent = "قراءة ثابتة";
-      const watchBtn = document.createElement("button");
-      watchBtn.type = "button";
-      watchBtn.className = "btn btn-success btn-mini";
-      watchBtn.textContent = "تشغيل المراقبة الحية";
-      const closeRoomBtn = document.createElement("button");
-      closeRoomBtn.type = "button";
-      closeRoomBtn.className = "btn btn-warn btn-mini";
-      closeRoomBtn.textContent = "إنهاء الغرفة";
-      closeRoomBtn.addEventListener("click", () => {
-        openActionModal({
-          title: "إنهاء الغرفة بقرار الأونر",
-          desc: `سيتم إنهاء الغرفة ${room.id} فوراً لجميع أطرافها.`,
-          requireReason: true,
-          confirmLabel: "إنهاء الغرفة",
-          confirmClass: "btn-warn",
-          onConfirm: async (reason) => {
-            await forceCloseRoom(room.id, reason);
-            roomStateTag.textContent = "الحالة: منتهية";
-          }
-        });
-      });
-      watchBtn.addEventListener("click", async () => {
-        inspectedLiveWatch = !inspectedLiveWatch;
-        stopInspectedWatchers();
-        if (inspectedLiveWatch) {
-          watchBtn.textContent = "إيقاف المراقبة الحية";
-          watchBtn.className = "btn btn-danger btn-mini";
-          watchBadge.textContent = "مراقبة مباشرة";
-          watchBadge.className = "badge-watch";
-          unsubInspectedRoom = onSnapshot(doc(db, "rooms", room.id), (snap) => {
-            if (!snap.exists()) return;
-            inspectedRoom = { id: snap.id, ...snap.data() };
-            roomStateTag.textContent = `الحالة: ${inspectedRoom.active !== false ? "نشطة الآن" : "منتهية"}`;
-          });
-          unsubInspectedMsgs = onSnapshot(
-            query(collection(db, "rooms", room.id, "messages"), orderBy("clientTime", "asc")),
-            (snap) => {
-              renderRoomMessages(snap.docs, inspectedRoom || room, true);
-            }
-          );
-        } else {
-          watchBtn.textContent = "تشغيل المراقبة الحية";
-          watchBtn.className = "btn btn-success btn-mini";
-          watchBadge.textContent = "قراءة ثابتة";
-          watchBadge.className = "badge-ended";
-          const snap = await getDocs(query(collection(db, "rooms", room.id, "messages"), orderBy("clientTime", "asc")));
-          renderRoomMessages(snap.docs, inspectedRoom || room, false);
+          const success = await claimCandidateAtomically(candidateId, sessionId);
+          if (success) break;
         }
       });
-      bar.appendChild(backBtn);
-      bar.appendChild(watchBadge);
-      bar.appendChild(watchBtn);
-      bar.appendChild(closeRoomBtn);
-
-      const roomMetaRow = document.createElement("div");
-      roomMetaRow.className = "owner-row";
-      const roomStateTag = document.createElement("span");
-      roomStateTag.className = "uid-chip";
-      roomStateTag.textContent = `الحالة: ${room.active !== false ? "نشطة الآن" : "منتهية"} | ${room.id}`;
-      roomMetaRow.appendChild(roomStateTag);
-
-      const usersWrap = document.createElement("div");
-      usersWrap.className = "owner-card";
-      usersWrap.style.background = "var(--card-2)";
-      const users = Array.isArray(room.users) ? room.users : [];
-      const countries = room.countries || {};
-      usersWrap.innerHTML = `<div style="font-size: 0.84rem; font-weight: 800;">أطراف الغرفة وصلاحيات القرار:</div>`;
-      users.forEach((uid) => {
-        const uRow = document.createElement("div");
-        uRow.className = "owner-row";
-        const banned = isUserBanned(uid);
-        uRow.innerHTML = `<span class="uid-chip">${countries[uid] || "دولة أخرى"} | ${uid}</span>`;
-        const uBtns = document.createElement("div");
-        uBtns.className = "toolbar-actions";
-        const cpBtn = document.createElement("button");
-        cpBtn.type = "button";
-        cpBtn.className = "btn btn-secondary btn-mini";
-        cpBtn.textContent = "نسخ";
-        cpBtn.addEventListener("click", () => copyText(uid));
-        const bBtn = document.createElement("button");
-        bBtn.type = "button";
-        bBtn.className = banned ? "btn btn-secondary btn-mini" : "btn btn-danger btn-mini";
-        bBtn.textContent = banned ? "مبنّد" : "تبنيد";
-        bBtn.disabled = banned;
-        bBtn.addEventListener("click", () => {
-          openActionModal({
-            title: "تبنيد طرف الغرفة",
-            desc: `تأكيد تبنيد الحساب: ${uid}`,
-            requireReason: true,
-            confirmLabel: "تنفيذ التبنيد",
-            confirmClass: "btn-danger",
-            onConfirm: async (reason) => {
-              await banUid(uid, reason || "مخالفة في غرفة سوالف");
-              bBtn.textContent = "مبنّد";
-              bBtn.disabled = true;
-            }
-          });
-        });
-        uBtns.appendChild(cpBtn);
-        uBtns.appendChild(bBtn);
-        uRow.appendChild(uBtns);
-        usersWrap.appendChild(uRow);
-      });
-
-      const msgsCard = document.createElement("div");
-      msgsCard.className = "owner-card";
-      msgsCard.innerHTML = `<div style="font-size: 0.84rem; font-weight: 800;">سجل رسائل الغرفة:</div>`;
-      const msgsBox = document.createElement("div");
-      msgsBox.id = "inspectorMessagesBox";
-      msgsBox.className = "feed-stream";
-      msgsBox.innerHTML = `<div class="desc">جارٍ تحميل الرسائل...</div>`;
-      msgsCard.appendChild(msgsBox);
-      topCard.appendChild(bar);
-      topCard.appendChild(roomMetaRow);
-      topCard.appendChild(usersWrap);
-      ownerBody.appendChild(topCard);
-      ownerBody.appendChild(msgsCard);
-
-      try {
-        const snap = await getDocs(query(collection(db, "rooms", room.id, "messages"), orderBy("clientTime", "asc")));
-        renderRoomMessages(snap.docs, room, false);
-      } catch (_) {
-        msgsBox.innerHTML = `<div class="error-text">تعذر جلب الرسائل.</div>`;
-      }
     }
 
-    function renderBannedList() {
-      stopInspectedWatchers();
-      ownerBody.innerHTML = "";
-      const list = [...BANNED_UIDS];
-      statBannedCount.textContent = `محظورون: ${list.length}`;
-      if (!list.length) {
-        ownerBody.innerHTML = `<div class="desc">لا توجد حسابات محظورة حالياً.</div>`;
-        return;
-      }
-      list.forEach((uid) => {
-        const card = document.createElement("div");
-        card.className = "owner-card";
-        const row = document.createElement("div");
-        row.className = "owner-row";
-        const chip = document.createElement("span");
-        chip.className = "uid-chip";
-        chip.textContent = uid;
-        const btns = document.createElement("div");
-        btns.className = "toolbar-actions";
-        const cpBtn = document.createElement("button");
-        cpBtn.type = "button";
-        cpBtn.className = "btn btn-secondary btn-mini";
-        cpBtn.textContent = "نسخ";
-        cpBtn.addEventListener("click", () => copyText(uid));
-        const unbanBtn = document.createElement("button");
-        unbanBtn.type = "button";
-        unbanBtn.className = "btn btn-success btn-mini";
-        unbanBtn.textContent = "فك التبنيد";
-        unbanBtn.addEventListener("click", () => {
-          openActionModal({
-            title: "فك التبنيد",
-            desc: `هل تريد إعادة السماح للحساب ${uid} بدخول الدردشة؟`,
-            confirmLabel: "فك التبنيد",
-            confirmClass: "btn-success",
-            onConfirm: async () => unbanUid(uid)
-          });
-        });
-        btns.appendChild(cpBtn);
-        btns.appendChild(unbanBtn);
-        row.appendChild(chip);
-        row.appendChild(btns);
-        card.appendChild(row);
-        ownerBody.appendChild(card);
-      });
-    }
-
-    closeAuthModalBtn.addEventListener("click", () => ownerAuthModal.classList.remove("open"));
-    ownerAuthForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = ownerEmailInput.value.trim();
-      const password = ownerPassInput.value;
-      ownerAuthError.textContent = "";
-      ownerLoginSubmitBtn.disabled = true;
-      ownerLoginSubmitBtn.textContent = "جارٍ الدخول...";
-      try {
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        if (cred.user && cred.user.uid === OWNER_UID) {
-          isOwnerUnlocked = true;
-          ownerAuthModal.classList.remove("open");
-          ownerPanel.classList.add("open");
-          setOwnerTab("all");
-        } else {
-          await signOut(auth);
-          ownerAuthError.textContent = "هذا الحساب لا يملك صلاحية الأونر.";
-        }
-      } catch (_) {
-        ownerAuthError.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-      } finally {
-        ownerLoginSubmitBtn.disabled = false;
-        ownerLoginSubmitBtn.textContent = "تسجيل الدخول";
-      }
-    });
-
-    ownerLogoutBtn.addEventListener("click", async () => {
-      stopInspectedWatchers();
-      isOwnerUnlocked = false;
-      ownerPanel.classList.remove("open");
-      await signOut(auth);
-      showToast("تم تسجيل الخروج من لوحة الأونر");
-    });
-
-    closeOwnerPanelBtn.addEventListener("click", () => {
-      stopInspectedWatchers();
-      ownerPanel.classList.remove("open");
-    });
-
-    refreshOwnerBtn.addEventListener("click", () => {
-      if (currentOwnerTab === "banned") renderBannedList();
-      else loadRoomsList();
-    });
-
-    tabAllRooms.addEventListener("click", () => setOwnerTab("all"));
-    tabActiveRooms.addEventListener("click", () => setOwnerTab("active"));
-    tabEndedRooms.addEventListener("click", () => setOwnerTab("ended"));
-    tabBannedUsers.addEventListener("click", () => setOwnerTab("banned"));
     startBtn.addEventListener("click", findOrWaitForPartner);
 
     cancelWaitBtn.addEventListener("click", async () => {
       searchSessionId++;
       isMatching = false;
-      isCreatingRoom = false;
+      isClaimingPartner = false;
       clearListeners();
       await removeFromQueue();
       startBtn.disabled = false;
@@ -1320,7 +857,7 @@
     leaveBtn.addEventListener("click", async () => {
       searchSessionId++;
       isMatching = false;
-      isCreatingRoom = false;
+      isClaimingPartner = false;
       await leaveCurrentRoom(true);
       await removeFromQueue();
       startBtn.disabled = false;
@@ -1330,33 +867,46 @@
     });
 
     messageInput.addEventListener("input", () => {
-      if (!currentRoomId || !currentUser || messageInput.disabled || roomEndedHandled || isUserBanned(currentUser.uid)) return;
+      if (!currentRoomId || !currentUser || messageInput.disabled || roomEndedHandled) return;
       const hasText = messageInput.value.trim().length > 0;
       setMyTyping(hasText);
+
       if (typingStopTimer) clearTimeout(typingStopTimer);
       if (hasText) {
-        typingStopTimer = setTimeout(() => setMyTyping(false), 1200);
+        typingStopTimer = setTimeout(() => {
+          setMyTyping(false);
+        }, 1200);
       }
     });
 
     messageForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!currentRoomId || !currentUser || messageInput.disabled || roomEndedHandled) return;
-      if (enforceBanIfNeeded()) return;
       const text = messageInput.value.trim();
       if (!text) return;
+
       messageInput.value = "";
-      if (typingStopTimer) { clearTimeout(typingStopTimer); typingStopTimer = null; }
+      if (typingStopTimer) {
+        clearTimeout(typingStopTimer);
+        typingStopTimer = null;
+      }
       setMyTyping(false);
+
       const msgRef = doc(collection(db, "rooms", currentRoomId, "messages"));
       const clientTime = Date.now();
       addChatMessage(msgRef.id, text, true);
-      setDoc(msgRef, { text, senderId: currentUser.uid, clientTime, createdAt: serverTimestamp() }).catch((err) => {
-        addSystemMessage("تعذر إرسال الرسالة: " + (err?.code || "تحقق من الاتصال"));
+
+      setDoc(msgRef, {
+        text,
+        senderId: currentUser.uid,
+        clientTime,
+        createdAt: serverTimestamp()
+      }).catch(() => {
+        addSystemMessage("تعذر إرسال الرسالة، تحقق من الاتصال.");
       });
     });
 
-    window.addEventListener("pagehide", () => {
+    window.addEventListener("beforeunload", () => {
       if (currentUser) {
         deleteDoc(doc(db, "waiting", currentUser.uid)).catch(() => {});
         deleteDoc(doc(db, "online", currentUser.uid)).catch(() => {});
@@ -1366,31 +916,16 @@
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         currentUser = user;
-        startBanListener();
-        if (enforceBanIfNeeded()) return;
         startBtn.disabled = false;
         setStatus("جاهز للسوالف", "connected");
         startPresenceTracking();
-
-        if (user.uid === OWNER_UID) {
-          isOwnerUnlocked = true;
-          ownerAuthModal.classList.remove("open");
-          ownerPanel.classList.add("open");
-          setOwnerTab("all");
-        } else {
-          isOwnerUnlocked = false;
-          const params = new URLSearchParams(window.location.search);
-          if (params.get("owner") === "1") {
-            openOwnerFlow();
-          }
-        }
       } else {
         try {
           setStatus("جارٍ الدخول...", "searching");
           await signInAnonymously(auth);
-        } catch (err) {
+        } catch (_) {
           setStatus("خطأ في الدخول", "");
-          startError.textContent = "تأكد من تفعيل Anonymous في Authentication داخل Firebase (" + (err?.code || "") + ").";
+          startError.textContent = "تأكد من تفعيل Anonymous في Authentication داخل Firebase.";
         }
       }
     });

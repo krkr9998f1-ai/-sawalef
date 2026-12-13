@@ -40,7 +40,7 @@
       gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-size: 1.18rem; font-weight: 850; letter-spacing: -0.3px; cursor: pointer; user-select: none; }
+    .brand-title { font-size: 1.18rem; font-weight: 850; letter-spacing: -0.3px; user-select: none; }
     .header-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .online-pill {
       display: inline-flex;
@@ -204,10 +204,11 @@
   <div id="ownerAuthModal" class="modal-backdrop">
     <form id="ownerAuthForm" class="modal-card">
       <div style="font-weight: 850; font-size: 1.04rem;">دخول الأونر</div>
-      <input id="ownerPassInput" class="modal-input" type="password" placeholder="أدخل رمز الدخول..." autocomplete="off" required />
+      <input id="ownerEmailInput" class="modal-input" type="email" placeholder="البريد الإلكتروني..." autocomplete="email" required />
+      <input id="ownerPassInput" class="modal-input" type="password" placeholder="كلمة المرور..." autocomplete="current-password" required />
       <div id="ownerAuthError" class="error-text"></div>
       <div class="owner-row">
-        <button type="submit" class="btn btn-secondary">دخول</button>
+        <button id="ownerLoginSubmitBtn" type="submit" class="btn btn-secondary">تسجيل الدخول</button>
         <button type="button" id="closeAuthModalBtn" class="btn btn-danger">إغلاق</button>
       </div>
     </form>
@@ -229,6 +230,7 @@
       <div style="font-weight: 850; font-size: 1.02rem;">غرفة قيادة الأونر — سوالف</div>
       <div class="toolbar-actions">
         <button id="refreshOwnerBtn" type="button" class="btn btn-secondary btn-mini">تحديث</button>
+        <button id="ownerLogoutBtn" type="button" class="btn btn-warn btn-mini">تسجيل خروج</button>
         <button id="closeOwnerPanelBtn" type="button" class="btn btn-danger btn-mini">إغلاق اللوحة</button>
       </div>
     </div>
@@ -248,7 +250,7 @@
   <div id="toastBar" class="toast-bar"></div>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
       getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDocs,
       onSnapshot, query, where, limit, orderBy, runTransaction, serverTimestamp
@@ -264,13 +266,12 @@
       measurementId: "G-QLDW4RJ9JP"
     };
 
-    const OWNER_PASSCODE = "ksa-109238";
+    const OWNER_UID = "SBSsQznLTacRf3gGHJNfMs5QnQw1";
     const BANNED_UIDS = new Set([]);
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const brandTitle = document.getElementById("brandTitle");
     const statusPill = document.getElementById("statusPill");
     const onlineCountEl = document.getElementById("onlineCount");
     const partnerCountryTag = document.getElementById("partnerCountryTag");
@@ -289,7 +290,9 @@
     const sendBtn = document.getElementById("sendBtn");
     const ownerAuthModal = document.getElementById("ownerAuthModal");
     const ownerAuthForm = document.getElementById("ownerAuthForm");
+    const ownerEmailInput = document.getElementById("ownerEmailInput");
     const ownerPassInput = document.getElementById("ownerPassInput");
+    const ownerLoginSubmitBtn = document.getElementById("ownerLoginSubmitBtn");
     const ownerAuthError = document.getElementById("ownerAuthError");
     const closeAuthModalBtn = document.getElementById("closeAuthModalBtn");
     const ownerActionModal = document.getElementById("ownerActionModal");
@@ -301,6 +304,7 @@
     const cancelActionBtn = document.getElementById("cancelActionBtn");
     const ownerPanel = document.getElementById("ownerPanel");
     const refreshOwnerBtn = document.getElementById("refreshOwnerBtn");
+    const ownerLogoutBtn = document.getElementById("ownerLogoutBtn");
     const closeOwnerPanelBtn = document.getElementById("closeOwnerPanelBtn");
     const statLiveRooms = document.getElementById("statLiveRooms");
     const statEndedRooms = document.getElementById("statEndedRooms");
@@ -368,8 +372,6 @@
     let unsubQueuePool = null;
     let unsubOnline = null;
     let heartbeatTimer = null;
-    let tapCount = 0;
-    let tapResetTimer = null;
     let toastTimer = null;
 
     function showToast(text) {
@@ -421,7 +423,7 @@
         ownerAuthError.textContent = "";
         ownerPassInput.value = "";
         ownerAuthModal.classList.add("open");
-        setTimeout(() => ownerPassInput.focus(), 50);
+        setTimeout(() => ownerEmailInput.focus(), 50);
       }
     }
 
@@ -1184,27 +1186,39 @@
       });
     }
 
-    brandTitle.addEventListener("click", () => {
-      tapCount++;
-      if (tapResetTimer) clearTimeout(tapResetTimer);
-      tapResetTimer = setTimeout(() => { tapCount = 0; }, 5000);
-      if (tapCount >= 3) {
-        tapCount = 0;
-        openOwnerFlow();
+    closeAuthModalBtn.addEventListener("click", () => ownerAuthModal.classList.remove("open"));
+    ownerAuthForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = ownerEmailInput.value.trim();
+      const password = ownerPassInput.value;
+      ownerAuthError.textContent = "";
+      ownerLoginSubmitBtn.disabled = true;
+      ownerLoginSubmitBtn.textContent = "جارٍ الدخول...";
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        if (cred.user && cred.user.uid === OWNER_UID) {
+          isOwnerUnlocked = true;
+          ownerAuthModal.classList.remove("open");
+          ownerPanel.classList.add("open");
+          setOwnerTab("all");
+        } else {
+          await signOut(auth);
+          ownerAuthError.textContent = "هذا الحساب لا يملك صلاحية الأونر.";
+        }
+      } catch (_) {
+        ownerAuthError.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+      } finally {
+        ownerLoginSubmitBtn.disabled = false;
+        ownerLoginSubmitBtn.textContent = "تسجيل الدخول";
       }
     });
 
-    closeAuthModalBtn.addEventListener("click", () => ownerAuthModal.classList.remove("open"));
-    ownerAuthForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (ownerPassInput.value.trim() === OWNER_PASSCODE) {
-        isOwnerUnlocked = true;
-        ownerAuthModal.classList.remove("open");
-        ownerPanel.classList.add("open");
-        setOwnerTab("all");
-      } else {
-        ownerAuthError.textContent = "رمز الدخول غير صحيح.";
-      }
+    ownerLogoutBtn.addEventListener("click", async () => {
+      stopInspectedWatchers();
+      isOwnerUnlocked = false;
+      ownerPanel.classList.remove("open");
+      await signOut(auth);
+      showToast("تم تسجيل الخروج من لوحة الأونر");
     });
 
     closeOwnerPanelBtn.addEventListener("click", () => {
@@ -1291,6 +1305,19 @@
         startBtn.disabled = false;
         setStatus("جاهز للسوالف", "connected");
         startPresenceTracking();
+
+        if (user.uid === OWNER_UID) {
+          isOwnerUnlocked = true;
+          ownerAuthModal.classList.remove("open");
+          ownerPanel.classList.add("open");
+          setOwnerTab("all");
+        } else {
+          isOwnerUnlocked = false;
+          const params = new URLSearchParams(window.location.search);
+          if (params.get("owner") === "1") {
+            openOwnerFlow();
+          }
+        }
       } else {
         try {
           setStatus("جارٍ الدخول...", "searching");

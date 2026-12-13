@@ -465,6 +465,7 @@
     let isMatching = false;
     let isClaimingPartner = false;
     let typingStopTimer = null;
+    let waitPingTimer = null;
     let lastTypingState = false;
     let roomEndedHandled = false;
     const renderedMessageIds = new Set();
@@ -535,6 +536,10 @@
     }
 
     function clearMatchingListeners() {
+      if (waitPingTimer) {
+        clearInterval(waitPingTimer);
+        waitPingTimer = null;
+      }
       if (unsubWaitingDoc) { unsubWaitingDoc(); unsubWaitingDoc = null; }
       if (unsubQueuePool) { unsubQueuePool(); unsubQueuePool = null; }
     }
@@ -608,10 +613,13 @@
     }
 
     function attachRoomListeners(roomId, sessionId) {
-      if (sessionId !== searchSessionId) return;
+      if (!roomId || sessionId !== searchSessionId) return;
       if (currentRoomId === roomId && unsubRoom && unsubMessages) return;
 
-      clearListeners();
+      clearMatchingListeners();
+      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+      if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+
       isMatching = false;
       isClaimingPartner = false;
       roomEndedHandled = false;
@@ -689,12 +697,11 @@
             if (mData.status === "matched" && mData.roomId) {
               return mData.roomId;
             }
-            if (mData.status !== "waiting") return null;
           }
 
           if (!partnerSnap.exists()) return null;
           const pData = partnerSnap.data();
-          const isFresh = !pData.updatedAt || (Date.now() - pData.updatedAt < 30000);
+          const isFresh = !pData.updatedAt || (Date.now() - pData.updatedAt < 45000);
           if (pData.status !== "waiting" || !isFresh) return null;
 
           tx.set(newRoomRef, {
@@ -727,8 +734,8 @@
         });
 
         if (resultRoomId && sessionId === searchSessionId) {
-          await removeFromQueue();
           attachRoomListeners(resultRoomId, sessionId);
+          deleteDoc(myWaitRef).catch(() => {});
           return true;
         }
       } catch (_) {
@@ -748,10 +755,9 @@
       nextBtn.disabled = true;
       startError.textContent = "";
 
-      await leaveCurrentRoom(true);
-      if (sessionId !== searchSessionId) return;
-
-      await removeFromQueue();
+      try {
+        await leaveCurrentRoom(true);
+      } catch (_) {}
       if (sessionId !== searchSessionId) return;
 
       showScreen("wait");
@@ -764,66 +770,72 @@
           uid: currentUser.uid,
           status: "waiting",
           roomId: null,
+          matchedWith: null,
           sessionId,
           updatedAt: Date.now()
-        });
-
-        if (sessionId !== searchSessionId) return;
-
-        unsubWaitingDoc = onSnapshot(myWaitRef, async (d) => {
-          if (sessionId !== searchSessionId || !d.exists() || currentRoomId) return;
-          const data = d.data();
-          if (data.status === "matched" && data.roomId) {
-            await removeFromQueue();
-            attachRoomListeners(data.roomId, sessionId);
-          }
-        });
-
-        const poolQuery = query(
-          collection(db, "waiting"),
-          where("status", "==", "waiting"),
-          limit(20)
-        );
-
-        unsubQueuePool = onSnapshot(poolQuery, async (snapshot) => {
-          if (sessionId !== searchSessionId || !isMatching || currentRoomId || isClaimingPartner) return;
-
-          const now = Date.now();
-          const candidates = [];
-          snapshot.forEach((d) => {
-            if (d.id !== currentUser.uid) {
-              const data = d.data();
-              const isFresh = !data.updatedAt || (now - data.updatedAt < 30000);
-              if (data.status === "waiting" && isFresh) {
-                candidates.push(d.id);
-              }
-            }
-          });
-
-          if (candidates.length === 0) return;
-
-          for (let i = candidates.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-          }
-
-          for (const candidateId of candidates) {
-            if (sessionId !== searchSessionId || !isMatching || currentRoomId) break;
-            const success = await claimCandidateAtomically(candidateId, sessionId);
-            if (success) break;
-          }
         });
       } catch (_) {
         if (sessionId !== searchSessionId) return;
         clearMatchingListeners();
-        await removeFromQueue();
         isMatching = false;
         startBtn.disabled = false;
         nextBtn.disabled = false;
         showScreen("start");
         setStatus("متصل", "connected");
         startError.textContent = "تعذر بدء البحث حالياً، حاول مرة أخرى.";
+        return;
       }
+
+      if (sessionId !== searchSessionId) return;
+
+      waitPingTimer = setInterval(() => {
+        if (sessionId !== searchSessionId || !isMatching || currentRoomId) return;
+        updateDoc(myWaitRef, { updatedAt: Date.now() }).catch(() => {});
+      }, 10000);
+
+      unsubWaitingDoc = onSnapshot(myWaitRef, (d) => {
+        if (sessionId !== searchSessionId || !d.exists() || currentRoomId) return;
+        const data = d.data();
+        if (data.status === "matched" && data.roomId) {
+          attachRoomListeners(data.roomId, sessionId);
+          deleteDoc(myWaitRef).catch(() => {});
+        }
+      });
+
+      const poolQuery = query(
+        collection(db, "waiting"),
+        where("status", "==", "waiting"),
+        limit(20)
+      );
+
+      unsubQueuePool = onSnapshot(poolQuery, async (snapshot) => {
+        if (sessionId !== searchSessionId || !isMatching || currentRoomId || isClaimingPartner) return;
+
+        const now = Date.now();
+        const candidates = [];
+        snapshot.forEach((d) => {
+          if (d.id !== currentUser.uid) {
+            const data = d.data();
+            const isFresh = !data.updatedAt || (now - data.updatedAt < 45000);
+            if (data.status === "waiting" && isFresh) {
+              candidates.push(d.id);
+            }
+          }
+        });
+
+        if (candidates.length === 0) return;
+
+        for (let i = candidates.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+        }
+
+        for (const candidateId of candidates) {
+          if (sessionId !== searchSessionId || !isMatching || currentRoomId) break;
+          const success = await claimCandidateAtomically(candidateId, sessionId);
+          if (success) break;
+        }
+      });
     }
 
     startBtn.addEventListener("click", findOrWaitForPartner);

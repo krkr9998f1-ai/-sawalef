@@ -56,42 +56,6 @@
       letter-spacing: -0.3px;
     }
 
-    .header-badges {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .online-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.12);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.3);
-      white-space: nowrap;
-    }
-
-    .online-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 8px var(--success);
-      animation: pulse 1.6s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
-
     .status-pill {
       font-size: 0.78rem;
       padding: 5px 10px;
@@ -133,12 +97,13 @@
       display: flex;
     }
 
+    /* شاشة البداية */
     .start-screen {
       align-items: center;
       justify-content: center;
       padding: 24px;
       text-align: center;
-      gap: 16px;
+      gap: 18px;
     }
 
     .hero-badge {
@@ -150,28 +115,10 @@
       border-radius: 999px;
     }
 
-    .title-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
     h1 {
       margin: 0;
       font-size: 2rem;
       font-weight: 900;
-    }
-
-    .dedication-tag {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #93c5fd;
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.28);
-      padding: 5px 12px;
-      border-radius: 999px;
     }
 
     .desc {
@@ -232,6 +179,7 @@
       border-radius: 11px;
     }
 
+    /* شاشة الانتظار */
     .wait-screen {
       align-items: center;
       justify-content: center;
@@ -246,13 +194,14 @@
       border: 4px solid rgba(255, 255, 255, 0.12);
       border-top-color: var(--accent);
       border-radius: 50%;
-      animation: spin 0.65s linear infinite;
+      animation: spin 0.85s linear infinite;
     }
 
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
 
+    /* شاشة الدردشة */
     .chat-toolbar {
       padding: 10px 14px;
       background: var(--card);
@@ -269,6 +218,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      scroll-behavior: smooth;
     }
 
     .msg {
@@ -303,44 +253,6 @@
       font-size: 0.84rem;
       text-align: center;
       padding: 6px 10px;
-    }
-
-    .typing-bar {
-      padding: 0 16px 6px;
-      min-height: 22px;
-      font-size: 0.82rem;
-      color: #93c5fd;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      opacity: 0;
-      transition: opacity 0.12s ease;
-    }
-
-    .typing-bar.visible {
-      opacity: 1;
-    }
-
-    .typing-dots {
-      display: inline-flex;
-      gap: 3px;
-      align-items: center;
-    }
-
-    .typing-dots span {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #93c5fd;
-      animation: typingBounce 1s infinite ease-in-out;
-    }
-
-    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
-    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
-
-    @keyframes typingBounce {
-      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
-      40% { transform: translateY(-3px); opacity: 1; }
     }
 
     .composer {
@@ -384,22 +296,14 @@
     <div class="brand">
       <div class="brand-title">سوالف</div>
     </div>
-    <div class="header-badges">
-      <div class="online-pill" title="المتصلون الآن">
-        <span class="online-dot"></span>
-        <span><span id="onlineCount">0</span> متصل الآن</span>
-      </div>
-      <div id="statusPill" class="status-pill">جارٍ التحضير...</div>
-    </div>
+    <div id="statusPill" class="status-pill">جارٍ التحضير...</div>
   </header>
 
   <main>
+    <!-- شاشة البداية -->
     <section id="startScreen" class="screen start-screen active">
       <div class="hero-badge">دردشة نصية فورية وعشوائية</div>
-      <div class="title-row">
-        <h1>سوالف</h1>
-        <span class="dedication-tag">اهداء الى عزة</span>
-      </div>
+      <h1>سوالف</h1>
       <p class="desc">
         ابدأ محادثة نصية عشوائية مع شخص متصل الآن. بدون تسجيل أو تعقيد، ومع إمكانية الانتقال لشخص آخر في أي لحظة.
       </p>
@@ -407,6 +311,7 @@
       <div id="startError" class="error-text"></div>
     </section>
 
+    <!-- شاشة البحث عن شريك -->
     <section id="waitScreen" class="screen wait-screen">
       <div class="spinner"></div>
       <div style="font-weight: 700; font-size: 1.05rem;">نبحث لك عن شخص متاح الآن...</div>
@@ -414,16 +319,13 @@
       <button id="cancelWaitBtn" class="btn btn-danger">إلغاء البحث</button>
     </section>
 
+    <!-- شاشة الدردشة -->
     <section id="chatScreen" class="screen">
       <div class="chat-toolbar">
         <button id="nextBtn" class="btn btn-secondary">التالي (شخص آخر)</button>
         <button id="leaveBtn" class="btn btn-danger">إنهاء المحادثة</button>
       </div>
       <div id="messages" class="messages"></div>
-      <div id="typingBar" class="typing-bar" aria-live="polite">
-        <span class="typing-dots"><span></span><span></span><span></span></span>
-        <span>الطرف الآخر يكتب الآن...</span>
-      </div>
       <form id="messageForm" class="composer">
         <input id="messageInput" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" maxlength="1000" required />
         <button id="sendBtn" type="submit" class="btn">إرسال</button>
@@ -438,7 +340,9 @@
       getFirestore,
       collection,
       doc,
+      addDoc,
       setDoc,
+      getDoc,
       updateDoc,
       deleteDoc,
       onSnapshot,
@@ -450,13 +354,13 @@
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyAQtfCDDADyWwe_9PdnTq2NHDAWurDcTxU",
-      authDomain: "sawalef-chat-cae38.firebaseapp.com",
-      projectId: "sawalef-chat-cae38",
-      storageBucket: "sawalef-chat-cae38.firebasestorage.app",
-      messagingSenderId: "12021711475",
-      appId: "1:12021711475:web:a0dae3e49015105728e006",
-      measurementId: "G-QLDW4RJ9JP"
+      apiKey: "AIzaSyANG2vS3ApAiGsVCjOCsWe1zwbnsy8gMrU",
+      authDomain: "sawalif24-dd275.firebaseapp.com",
+      projectId: "sawalif24-dd275",
+      storageBucket: "sawalif24-dd275.firebasestorage.app",
+      messagingSenderId: "568749863111",
+      appId: "1:568749863111:web:df3e50aced0caf35944ee2",
+      measurementId: "G-DXJMM8LCWB"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -464,7 +368,6 @@
     const db = getFirestore(app);
 
     const statusPill = document.getElementById("statusPill");
-    const onlineCountEl = document.getElementById("onlineCount");
     const startScreen = document.getElementById("startScreen");
     const waitScreen = document.getElementById("waitScreen");
     const chatScreen = document.getElementById("chatScreen");
@@ -474,29 +377,17 @@
     const nextBtn = document.getElementById("nextBtn");
     const leaveBtn = document.getElementById("leaveBtn");
     const messagesEl = document.getElementById("messages");
-    const typingBar = document.getElementById("typingBar");
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
     const sendBtn = document.getElementById("sendBtn");
 
     let currentUser = null;
     let currentRoomId = null;
-    let searchSessionId = 0;
     let isMatching = false;
-    let isCreatingRoom = false;
-    const triedPartners = new Set();
-    let typingStopTimer = null;
-    let waitPingTimer = null;
-    let lastTypingState = false;
-    let roomEndedHandled = false;
-    const renderedMessageIds = new Set();
 
     let unsubRoom = null;
     let unsubMessages = null;
     let unsubWaitingDoc = null;
-    let unsubQueuePool = null;
-    let unsubOnline = null;
-    let heartbeatTimer = null;
 
     function setStatus(text, type = "") {
       statusPill.textContent = text;
@@ -513,10 +404,6 @@
       if (screenName === "chat") chatScreen.classList.add("active");
     }
 
-    function setPartnerTyping(isTyping) {
-      typingBar.classList.toggle("visible", Boolean(isTyping));
-    }
-
     function addSystemMessage(text) {
       const div = document.createElement("div");
       div.className = "msg system";
@@ -525,10 +412,7 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    function addChatMessage(id, text, isMe) {
-      if (id && renderedMessageIds.has(id)) return;
-      if (id) renderedMessageIds.add(id);
-
+    function addChatMessage(text, isMe) {
       const div = document.createElement("div");
       div.className = "msg " + (isMe ? "me" : "them");
       div.textContent = text;
@@ -536,74 +420,10 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    function setMyTyping(isTyping, roomIdOverride = null) {
-      const roomId = roomIdOverride || currentRoomId;
-      if (!currentUser || !roomId || roomEndedHandled) return;
-      if (lastTypingState === isTyping && !roomIdOverride) return;
-      lastTypingState = isTyping;
-      updateDoc(doc(db, "rooms", roomId), {
-        [`typing.${currentUser.uid}`]: isTyping
-      }).catch(() => {});
-    }
-
-    function endRoomUI(message, statusText = "انتهت المحادثة") {
-      if (roomEndedHandled) return;
-      roomEndedHandled = true;
-      setPartnerTyping(false);
-      messageInput.disabled = true;
-      sendBtn.disabled = true;
-      setStatus(statusText, "");
-      addSystemMessage(message);
-    }
-
-    function clearMatchingListeners() {
-      if (waitPingTimer) {
-        clearInterval(waitPingTimer);
-        waitPingTimer = null;
-      }
-      if (unsubWaitingDoc) { unsubWaitingDoc(); unsubWaitingDoc = null; }
-      if (unsubQueuePool) { unsubQueuePool(); unsubQueuePool = null; }
-    }
-
     function clearListeners() {
-      clearMatchingListeners();
-      if (typingStopTimer) {
-        clearTimeout(typingStopTimer);
-        typingStopTimer = null;
-      }
       if (unsubRoom) { unsubRoom(); unsubRoom = null; }
       if (unsubMessages) { unsubMessages(); unsubMessages = null; }
-      setPartnerTyping(false);
-      lastTypingState = false;
-    }
-
-    function updatePresence() {
-      if (!currentUser) return;
-      setDoc(doc(db, "online", currentUser.uid), {
-        uid: currentUser.uid,
-        lastSeen: Date.now()
-      }).catch(() => {});
-    }
-
-    function startPresenceTracking() {
-      updatePresence();
-      if (heartbeatTimer) clearInterval(heartbeatTimer);
-      heartbeatTimer = setInterval(updatePresence, 10000);
-
-      if (unsubOnline) unsubOnline();
-      unsubOnline = onSnapshot(collection(db, "online"), (snapshot) => {
-        const now = Date.now();
-        let activeUsers = 0;
-        snapshot.forEach((d) => {
-          const data = d.data();
-          if (data.lastSeen && now - data.lastSeen < 35000) {
-            activeUsers++;
-          }
-        });
-        onlineCountEl.textContent = Math.max(activeUsers, currentUser ? 1 : 0);
-      }, () => {
-        onlineCountEl.textContent = currentUser ? "1" : "0";
-      });
+      if (unsubWaitingDoc) { unsubWaitingDoc(); unsubWaitingDoc = null; }
     }
 
     async function removeFromQueue() {
@@ -614,40 +434,34 @@
     }
 
     async function leaveCurrentRoom(notifyPartner = true) {
+      clearListeners();
       const roomId = currentRoomId;
       currentRoomId = null;
-      roomEndedHandled = true;
-      messageInput.disabled = true;
-      sendBtn.disabled = true;
 
-      if (roomId && currentUser && notifyPartner) {
+      if (roomId && currentUser) {
         try {
-          await updateDoc(doc(db, "rooms", roomId), {
-            active: false,
-            leftBy: currentUser.uid,
-            endedAt: serverTimestamp(),
-            [`typing.${currentUser.uid}`]: false
-          });
+          const roomRef = doc(db, "rooms", roomId);
+          const snap = await getDoc(roomRef);
+          if (snap.exists()) {
+            const data = snap.data();
+            if (notifyPartner && data.active) {
+              await updateDoc(roomRef, {
+                active: false,
+                leftBy: currentUser.uid,
+                endedAt: serverTimestamp()
+              });
+            }
+          }
         } catch (_) {}
       }
-      clearListeners();
+
+      messageInput.disabled = true;
+      sendBtn.disabled = true;
     }
 
-    function attachRoomListeners(roomId, sessionId) {
-      if (!roomId || sessionId !== searchSessionId) return;
-      if (currentRoomId === roomId && unsubRoom && unsubMessages) return;
-
-      clearMatchingListeners();
-      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
-      if (unsubMessages) { unsubMessages(); unsubMessages = null; }
-
-      isMatching = false;
-      isCreatingRoom = false;
-      roomEndedHandled = false;
-      startBtn.disabled = false;
-      nextBtn.disabled = false;
+    function attachRoomListeners(roomId) {
+      clearListeners();
       currentRoomId = roomId;
-      renderedMessageIds.clear();
       messagesEl.innerHTML = "";
       messageInput.disabled = false;
       sendBtn.disabled = false;
@@ -657,213 +471,126 @@
       setStatus("متصل بشخص", "connected");
       addSystemMessage("تم الاتصال! ابدأ السوالف الآن.");
 
-      deleteDoc(doc(db, "waiting", currentUser.uid)).catch(() => {});
-
       const roomRef = doc(db, "rooms", roomId);
       unsubRoom = onSnapshot(roomRef, (snap) => {
-        if (currentRoomId !== roomId) return;
-
         if (!snap.exists()) {
-          endRoomUI("انتهت المحادثة.");
+          addSystemMessage("انتهت المحادثة.");
+          messageInput.disabled = true;
+          sendBtn.disabled = true;
+          setStatus("انتهت المحادثة", "");
           return;
         }
-
         const data = snap.data();
-        const typingMap = data.typing || {};
-        const otherTyping = Object.entries(typingMap).some(
-          ([uid, val]) => uid !== currentUser.uid && Boolean(val)
-        );
-        setPartnerTyping(otherTyping && data.active !== false && !roomEndedHandled);
-
         if (data.active === false && data.leftBy && data.leftBy !== currentUser.uid) {
-          endRoomUI("الطرف الآخر غادر المحادثة. اضغط «التالي» للبحث عن شخص آخر.", "غادر الطرف الآخر");
+          addSystemMessage("الطرف الآخر غادر المحادثة. اضغط «التالي» للبحث عن شخص آخر.");
+          messageInput.disabled = true;
+          sendBtn.disabled = true;
+          setStatus("غادر الطرف الآخر", "");
         }
-      }, (err) => {
-        endRoomUI("خطأ في الغرفة: " + (err?.code || "permission-denied"));
       });
 
       const msgsQuery = query(
         collection(db, "rooms", roomId, "messages"),
-        orderBy("clientTime", "asc")
+        orderBy("createdAt", "asc")
       );
 
-      unsubMessages = onSnapshot(msgsQuery, { includeMetadataChanges: true }, (snapshot) => {
-        if (currentRoomId !== roomId) return;
+      unsubMessages = onSnapshot(msgsQuery, (snapshot) => {
         snapshot.docChanges().forEach((change) => {
           if (change.type === "added") {
             const msg = change.doc.data();
-            addChatMessage(change.doc.id, msg.text || "", msg.senderId === currentUser.uid);
+            addChatMessage(msg.text || "", msg.senderId === currentUser.uid);
           }
         });
-      }, (err) => {
-        addSystemMessage("خطأ في الرسائل: " + (err?.code || "permission-denied"));
       });
     }
 
-    async function matchWithPartner(partnerId, sessionId) {
-      if (!currentUser || !isMatching || currentRoomId || isCreatingRoom) return false;
-      if (sessionId !== searchSessionId || !partnerId || partnerId === currentUser.uid) return false;
-
-      isCreatingRoom = true;
-      const newRoomRef = doc(collection(db, "rooms"));
-      const partnerWaitRef = doc(db, "waiting", partnerId);
-      const myWaitRef = doc(db, "waiting", currentUser.uid);
-
-      try {
-        await setDoc(newRoomRef, {
-          users: [currentUser.uid, partnerId],
-          active: true,
-          typing: {
-            [currentUser.uid]: false,
-            [partnerId]: false
-          },
-          createdAt: serverTimestamp()
-        });
-
-        await updateDoc(partnerWaitRef, {
-          status: "matched",
-          roomId: newRoomRef.id,
-          matchedWith: currentUser.uid,
-          updatedAt: Date.now()
-        });
-
-        await setDoc(myWaitRef, {
-          uid: currentUser.uid,
-          status: "matched",
-          roomId: newRoomRef.id,
-          matchedWith: partnerId,
-          sessionId,
-          updatedAt: Date.now()
-        });
-
-        if (sessionId === searchSessionId && !currentRoomId) {
-          attachRoomListeners(newRoomRef.id, sessionId);
-          return true;
-        }
-      } catch (err) {
-        startError.textContent = "خطأ أثناء الربط: " + (err?.code || err?.message || "غير معروف");
-      } finally {
-        isCreatingRoom = false;
-      }
-
-      return false;
-    }
-
     async function findOrWaitForPartner() {
-      if (!currentUser) return;
-      const sessionId = ++searchSessionId;
+      if (!currentUser || isMatching) return;
       isMatching = true;
-      isCreatingRoom = false;
-      triedPartners.clear();
       startBtn.disabled = true;
-      nextBtn.disabled = true;
       startError.textContent = "";
 
-      try {
-        await leaveCurrentRoom(true);
-      } catch (_) {}
-      if (sessionId !== searchSessionId) return;
+      await leaveCurrentRoom(true);
+      await removeFromQueue();
 
       showScreen("wait");
       setStatus("جارٍ البحث...", "searching");
 
-      const myWaitRef = doc(db, "waiting", currentUser.uid);
-
       try {
+        const q = query(
+          collection(db, "waiting"),
+          where("status", "==", "waiting"),
+          limit(5)
+        );
+
+        const snap = await getDoc(doc(db, "waiting", currentUser.uid));
+        if (snap.exists()) {
+          await deleteDoc(doc(db, "waiting", currentUser.uid));
+        }
+
+        const candidateSnap = await (await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")).getDocs(q);
+        let matchedDoc = null;
+
+        candidateSnap.forEach((d) => {
+          if (!matchedDoc && d.id !== currentUser.uid && d.data().status === "waiting") {
+            matchedDoc = d;
+          }
+        });
+
+        if (matchedDoc) {
+          const partnerId = matchedDoc.id;
+          const roomDoc = await addDoc(collection(db, "rooms"), {
+            users: [currentUser.uid, partnerId],
+            active: true,
+            createdAt: serverTimestamp()
+          });
+
+          await updateDoc(doc(db, "waiting", partnerId), {
+            status: "matched",
+            roomId: roomDoc.id
+          });
+
+          isMatching = false;
+          startBtn.disabled = false;
+          attachRoomListeners(roomDoc.id);
+          return;
+        }
+
+        // لم يُعثر على شريك جاهز: ندخل قائمة الانتظار ونراقب التطابق
+        const myWaitRef = doc(db, "waiting", currentUser.uid);
         await setDoc(myWaitRef, {
           uid: currentUser.uid,
           status: "waiting",
           roomId: null,
-          matchedWith: null,
-          sessionId,
-          updatedAt: Date.now()
+          createdAt: serverTimestamp()
         });
-      } catch (err) {
-        if (sessionId !== searchSessionId) return;
-        clearMatchingListeners();
-        isMatching = false;
-        startBtn.disabled = false;
-        nextBtn.disabled = false;
-        showScreen("start");
-        setStatus("متصل", "connected");
-        startError.textContent = "تعذر بدء البحث: " + (err?.code || "تحقق من Firestore Rules");
-        return;
-      }
 
-      if (sessionId !== searchSessionId) return;
-
-      waitPingTimer = setInterval(() => {
-        if (sessionId !== searchSessionId || !isMatching || currentRoomId) return;
-        updateDoc(myWaitRef, { updatedAt: Date.now() }).catch(() => {});
-      }, 6000);
-
-      unsubWaitingDoc = onSnapshot(myWaitRef, (d) => {
-        if (sessionId !== searchSessionId || !d.exists() || currentRoomId) return;
-        const data = d.data();
-        if (data.status === "matched" && data.roomId) {
-          attachRoomListeners(data.roomId, sessionId);
-        }
-      });
-
-      const waitStatusEl = document.querySelector("#waitScreen .desc");
-
-      const poolQuery = query(
-        collection(db, "waiting"),
-        where("status", "==", "waiting"),
-        limit(20)
-      );
-
-      unsubQueuePool = onSnapshot(poolQuery, async (snapshot) => {
-        if (sessionId !== searchSessionId || !isMatching || currentRoomId || isCreatingRoom) return;
-
-        const now = Date.now();
-        const candidates = [];
-        snapshot.forEach((d) => {
-          if (d.id !== currentUser.uid && !triedPartners.has(d.id)) {
-            const data = d.data();
-            const isFresh = !data.updatedAt || (now - data.updatedAt < 35000);
-            if (data.status === "waiting" && isFresh) {
-              candidates.push(d.id);
-            }
+        unsubWaitingDoc = onSnapshot(myWaitRef, async (d) => {
+          if (!d.exists()) return;
+          const data = d.data();
+          if (data.status === "matched" && data.roomId) {
+            try { await deleteDoc(myWaitRef); } catch (_) {}
+            isMatching = false;
+            startBtn.disabled = false;
+            attachRoomListeners(data.roomId);
           }
         });
-
-        if (waitStatusEl) {
-          waitStatusEl.textContent = candidates.length
-            ? `تم العثور على ${candidates.length} مرشح، جاري فتح الغرفة...`
-            : "نبحث لك عن شخص متاح الآن... (تأكد من وجود شخص آخر ضاغط ابدأ سوالف)";
-        }
-
-        if (candidates.length === 0) return;
-
-        for (let i = candidates.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-        }
-
-        for (const candidateId of candidates) {
-          if (sessionId !== searchSessionId || !isMatching || currentRoomId) break;
-          triedPartners.add(candidateId);
-          const success = await matchWithPartner(candidateId, sessionId);
-          if (success) break;
-        }
-      }, (err) => {
-        if (waitStatusEl) {
-          waitStatusEl.textContent = "خطأ في قراءة قائمة الانتظار: " + (err?.code || err?.message);
-        }
-      });
+      } catch (err) {
+        isMatching = false;
+        startBtn.disabled = false;
+        showScreen("start");
+        setStatus("متصل", "connected");
+        startError.textContent = "تعذر بدء البحث حالياً، حاول مرة أخرى.";
+      }
     }
 
     startBtn.addEventListener("click", findOrWaitForPartner);
 
     cancelWaitBtn.addEventListener("click", async () => {
-      searchSessionId++;
       isMatching = false;
-      isCreatingRoom = false;
       clearListeners();
       await removeFromQueue();
       startBtn.disabled = false;
-      nextBtn.disabled = false;
       showScreen("start");
       setStatus("متصل", "connected");
     });
@@ -871,61 +598,35 @@
     nextBtn.addEventListener("click", findOrWaitForPartner);
 
     leaveBtn.addEventListener("click", async () => {
-      searchSessionId++;
       isMatching = false;
-      isCreatingRoom = false;
       await leaveCurrentRoom(true);
       await removeFromQueue();
       startBtn.disabled = false;
-      nextBtn.disabled = false;
       showScreen("start");
       setStatus("متصل", "connected");
     });
 
-    messageInput.addEventListener("input", () => {
-      if (!currentRoomId || !currentUser || messageInput.disabled || roomEndedHandled) return;
-      const hasText = messageInput.value.trim().length > 0;
-      setMyTyping(hasText);
-
-      if (typingStopTimer) clearTimeout(typingStopTimer);
-      if (hasText) {
-        typingStopTimer = setTimeout(() => {
-          setMyTyping(false);
-        }, 1200);
-      }
-    });
-
-    messageForm.addEventListener("submit", (e) => {
+    messageForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentRoomId || !currentUser || messageInput.disabled || roomEndedHandled) return;
+      if (!currentRoomId || !currentUser) return;
       const text = messageInput.value.trim();
       if (!text) return;
 
       messageInput.value = "";
-      if (typingStopTimer) {
-        clearTimeout(typingStopTimer);
-        typingStopTimer = null;
+      try {
+        await addDoc(collection(db, "rooms", currentRoomId, "messages"), {
+          text,
+          senderId: currentUser.uid,
+          createdAt: serverTimestamp()
+        });
+      } catch (_) {
+        addSystemMessage("تعذر إرسال الرسالة، تحقق من الاتصال.");
       }
-      setMyTyping(false);
-
-      const msgRef = doc(collection(db, "rooms", currentRoomId, "messages"));
-      const clientTime = Date.now();
-      addChatMessage(msgRef.id, text, true);
-
-      setDoc(msgRef, {
-        text,
-        senderId: currentUser.uid,
-        clientTime,
-        createdAt: serverTimestamp()
-      }).catch((err) => {
-        addSystemMessage("تعذر إرسال الرسالة: " + (err?.code || "تحقق من الاتصال"));
-      });
     });
 
-    window.addEventListener("pagehide", () => {
+    window.addEventListener("beforeunload", () => {
       if (currentUser) {
         deleteDoc(doc(db, "waiting", currentUser.uid)).catch(() => {});
-        deleteDoc(doc(db, "online", currentUser.uid)).catch(() => {});
       }
     });
 
@@ -934,14 +635,13 @@
         currentUser = user;
         startBtn.disabled = false;
         setStatus("جاهز للسوالف", "connected");
-        startPresenceTracking();
       } else {
         try {
           setStatus("جارٍ الدخول...", "searching");
           await signInAnonymously(auth);
-        } catch (err) {
+        } catch (_) {
           setStatus("خطأ في الدخول", "");
-          startError.textContent = "تأكد من تفعيل Anonymous في Authentication داخل Firebase (" + (err?.code || "") + ").";
+          startError.textContent = "تأكد من تفعيل Anonymous في Authentication داخل Firebase.";
         }
       }
     });

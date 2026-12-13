@@ -201,6 +201,7 @@
       </form>
     </section>
   </main>
+
   <div id="ownerAuthModal" class="modal-backdrop">
     <form id="ownerAuthForm" class="modal-card">
       <div style="font-weight: 850; font-size: 1.04rem;">دخول الأونر</div>
@@ -213,6 +214,7 @@
       </div>
     </form>
   </div>
+
   <div id="ownerActionModal" class="modal-backdrop">
     <div class="modal-card">
       <div id="actionModalTitle" style="font-weight: 850; font-size: 1.02rem;">قرار إداري</div>
@@ -225,6 +227,7 @@
       </div>
     </div>
   </div>
+
   <section id="ownerPanel" class="owner-panel">
     <div class="owner-header">
       <div style="font-weight: 850; font-size: 1.02rem;">غرفة قيادة الأونر — سوالف</div>
@@ -247,7 +250,9 @@
     </div>
     <div id="ownerBody" class="owner-body"></div>
   </section>
+
   <div id="toastBar" class="toast-bar"></div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -272,6 +277,10 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    // ثوابت التزامن ومنع الأشباح
+    const HEARTBEAT_MS = 4000;
+    const STALE_TIMEOUT_MS = 13000;
+
     const statusPill = document.getElementById("statusPill");
     const onlineCountEl = document.getElementById("onlineCount");
     const partnerCountryTag = document.getElementById("partnerCountryTag");
@@ -288,6 +297,7 @@
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
     const sendBtn = document.getElementById("sendBtn");
+
     const ownerAuthModal = document.getElementById("ownerAuthModal");
     const ownerAuthForm = document.getElementById("ownerAuthForm");
     const ownerEmailInput = document.getElementById("ownerEmailInput");
@@ -357,6 +367,7 @@
     let lastTypingState = false;
     let roomEndedHandled = false;
     const renderedMessageIds = new Set();
+
     let isOwnerUnlocked = false;
     let currentOwnerTab = "all";
     let inspectedRoom = null;
@@ -366,6 +377,7 @@
     let unsubInspectedMsgs = null;
     let unsubBannedDocs = null;
     let pendingActionCallback = null;
+
     let unsubRoom = null;
     let unsubMessages = null;
     let unsubWaitingDoc = null;
@@ -598,7 +610,7 @@
     }
 
     function updatePresence() {
-      if (!currentUser || isUserBanned(currentUser.uid)) return;
+      if (!currentUser || isUserBanned(currentUser.uid) || document.hidden) return;
       setDoc(doc(db, "online", currentUser.uid), {
         uid: currentUser.uid,
         country: myAutoCountry,
@@ -609,14 +621,16 @@
     function startPresenceTracking() {
       updatePresence();
       if (heartbeatTimer) clearInterval(heartbeatTimer);
-      heartbeatTimer = setInterval(updatePresence, 15000);
+      heartbeatTimer = setInterval(updatePresence, HEARTBEAT_MS);
       if (unsubOnline) unsubOnline();
       unsubOnline = onSnapshot(collection(db, "online"), (snapshot) => {
         const now = Date.now();
         let activeUsers = 0;
         snapshot.forEach((d) => {
           const data = d.data();
-          if (data.lastSeen && now - data.lastSeen < 45000 && !isUserBanned(d.id)) activeUsers++;
+          if (data.lastSeen && (now - data.lastSeen < STALE_TIMEOUT_MS) && !isUserBanned(d.id)) {
+            activeUsers++;
+          }
         });
         onlineCountEl.textContent = Math.max(activeUsers, currentUser && !isUserBanned(currentUser.uid) ? 1 : 0);
       }, () => {
@@ -651,9 +665,11 @@
     function attachRoomListeners(roomId, sessionId) {
       if (!roomId || sessionId !== searchSessionId) return;
       if (currentRoomId === roomId && unsubRoom && unsubMessages) return;
+
       clearMatchingListeners();
       if (unsubRoom) { unsubRoom(); unsubRoom = null; }
       if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+
       isMatching = false;
       isClaimingPartner = false;
       roomEndedHandled = false;
@@ -691,6 +707,8 @@
         if (data.active === false && data.leftBy && data.leftBy !== currentUser.uid) {
           endRoomUI("انتهت المحادثة. اضغط «التالي» للبحث عن شخص آخر.", "انتهت المحادثة");
         }
+      }, (err) => {
+        endRoomUI("تعذر متابعة الغرفة: تحقق من قواعد Firestore.");
       });
 
       const msgsQuery = query(collection(db, "rooms", roomId, "messages"), orderBy("clientTime", "asc"));
@@ -709,22 +727,31 @@
       if (!currentUser || isUserBanned(currentUser.uid) || isUserBanned(partnerId)) return false;
       if (!isMatching || currentRoomId || isClaimingPartner) return false;
       if (sessionId !== searchSessionId || !partnerId || partnerId === currentUser.uid) return false;
+
+      // منع التصادم الحتمي: إذا وجد شخصان بعضهما في نفس اللحظة، صاحب UID الأصغر فقط ينشئ الغرفة
+      if (currentUser.uid > partnerId) return false;
+
       isClaimingPartner = true;
       const myWaitRef = doc(db, "waiting", currentUser.uid);
       const partnerWaitRef = doc(db, "waiting", partnerId);
       const newRoomRef = doc(collection(db, "rooms"));
+
       try {
         const resultRoomId = await runTransaction(db, async (tx) => {
           if (sessionId !== searchSessionId) return null;
           const [mySnap, partnerSnap] = await Promise.all([tx.get(myWaitRef), tx.get(partnerWaitRef)]);
+
           if (mySnap.exists()) {
             const mData = mySnap.data();
             if (mData.status === "matched" && mData.roomId) return mData.roomId;
           }
+
           if (!partnerSnap.exists()) return null;
           const pData = partnerSnap.data();
-          const isFresh = !pData.updatedAt || (Date.now() - pData.updatedAt < 45000);
+          const now = Date.now();
+          const isFresh = pData.updatedAt && (now - pData.updatedAt < STALE_TIMEOUT_MS);
           if (pData.status !== "waiting" || !isFresh) return null;
+
           const resolvedPartnerCountry = pData.country || partnerCountry || "دولة أخرى";
           tx.set(newRoomRef, {
             users: [currentUser.uid, partnerId],
@@ -735,16 +762,37 @@
             typing: { [currentUser.uid]: false, [partnerId]: false },
             createdAt: serverTimestamp()
           });
-          tx.update(partnerWaitRef, { status: "matched", roomId: newRoomRef.id, matchedWith: currentUser.uid, updatedAt: Date.now() });
-          tx.set(myWaitRef, { uid: currentUser.uid, country: myAutoCountry, status: "matched", roomId: newRoomRef.id, matchedWith: partnerId, sessionId, updatedAt: Date.now() });
+          tx.update(partnerWaitRef, {
+            status: "matched",
+            roomId: newRoomRef.id,
+            matchedWith: currentUser.uid,
+            updatedAt: now
+          });
+          tx.set(myWaitRef, {
+            uid: currentUser.uid,
+            country: myAutoCountry,
+            status: "matched",
+            roomId: newRoomRef.id,
+            matchedWith: partnerId,
+            sessionId,
+            updatedAt: now
+          });
           return newRoomRef.id;
         });
+
         if (resultRoomId && sessionId === searchSessionId) {
           attachRoomListeners(resultRoomId, sessionId);
-          deleteDoc(myWaitRef).catch(() => {});
+          // تأخير حذف سجل الانتظار 8 ثوانٍ حتى يضمن وصول معرف الغرفة للطرفين
+          setTimeout(() => deleteDoc(myWaitRef).catch(() => {}), 8000);
           return true;
         }
-      } catch (_) {} finally { isClaimingPartner = false; }
+      } catch (err) {
+        if (err && err.code === "permission-denied") {
+          startError.textContent = "خطأ صلاحيات Firebase Rules على waiting أو rooms.";
+        }
+      } finally {
+        isClaimingPartner = false;
+      }
       return false;
     }
 
@@ -757,14 +805,25 @@
       nextBtn.disabled = true;
       startError.textContent = "";
       updatePresence();
+
       try { await leaveCurrentRoom(true); } catch (_) {}
       if (sessionId !== searchSessionId) return;
+
       showScreen("wait");
       setStatus("جارٍ البحث...", "searching");
       const myWaitRef = doc(db, "waiting", currentUser.uid);
+
       try {
-        await setDoc(myWaitRef, { uid: currentUser.uid, country: myAutoCountry, status: "waiting", roomId: null, matchedWith: null, sessionId, updatedAt: Date.now() });
-      } catch (_) {
+        await setDoc(myWaitRef, {
+          uid: currentUser.uid,
+          country: myAutoCountry,
+          status: "waiting",
+          roomId: null,
+          matchedWith: null,
+          sessionId,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
         if (sessionId !== searchSessionId) return;
         clearMatchingListeners();
         isMatching = false;
@@ -772,23 +831,30 @@
         nextBtn.disabled = false;
         showScreen("start");
         setStatus("متصل", "connected");
-        startError.textContent = "تعذر بدء البحث حالياً، حاول مرة أخرى.";
+        startError.textContent = "تعذر بدء البحث (تحقق من صلاحيات Firestore).";
         return;
       }
+
       if (sessionId !== searchSessionId) return;
+
+      // نبضة سريعة كل 4 ثوانٍ لإثبات أن المستخدم ما زال في الصفحة
       waitPingTimer = setInterval(() => {
-        if (sessionId !== searchSessionId || !isMatching || currentRoomId) return;
+        if (sessionId !== searchSessionId || !isMatching || currentRoomId || document.hidden) return;
         updateDoc(myWaitRef, { updatedAt: Date.now(), country: myAutoCountry }).catch(() => {});
-      }, 10000);
+      }, HEARTBEAT_MS);
+
+      // الاستماع لوثيقتي الشخصية في حال قام الطرف الآخر بربطي
       unsubWaitingDoc = onSnapshot(myWaitRef, (d) => {
         if (sessionId !== searchSessionId || !d.exists() || currentRoomId) return;
         const data = d.data();
         if (data.status === "matched" && data.roomId && !isUserBanned(data.matchedWith)) {
           attachRoomListeners(data.roomId, sessionId);
-          deleteDoc(myWaitRef).catch(() => {});
+          setTimeout(() => deleteDoc(myWaitRef).catch(() => {}), 8000);
         }
       });
-      const poolQuery = query(collection(db, "waiting"), where("status", "==", "waiting"), limit(20));
+
+      // البحث عن منتظرين نشطين فعلياً
+      const poolQuery = query(collection(db, "waiting"), where("status", "==", "waiting"), limit(25));
       unsubQueuePool = onSnapshot(poolQuery, async (snapshot) => {
         if (sessionId !== searchSessionId || !isMatching || currentRoomId || isClaimingPartner) return;
         const now = Date.now();
@@ -796,15 +862,19 @@
         snapshot.forEach((d) => {
           if (d.id !== currentUser.uid && !isUserBanned(d.id)) {
             const data = d.data();
-            const isFresh = !data.updatedAt || (now - data.updatedAt < 45000);
-            if (data.status === "waiting" && isFresh) candidates.push({ id: d.id, country: data.country || "دولة أخرى" });
+            const isFresh = data.updatedAt && (now - data.updatedAt < STALE_TIMEOUT_MS);
+            if (data.status === "waiting" && isFresh) {
+              candidates.push({ id: d.id, country: data.country || "دولة أخرى" });
+            }
           }
         });
         if (!candidates.length) return;
+
         for (let i = candidates.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
         }
+
         for (const candidate of candidates) {
           if (sessionId !== searchSessionId || !isMatching || currentRoomId) break;
           const success = await claimCandidateAtomically(candidate.id, candidate.country, sessionId);
@@ -1290,7 +1360,18 @@
       });
     });
 
-    window.addEventListener("beforeunload", () => {
+    // تنظيف فوري عند الخروج أو إخفاء الصفحة على الجوال
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && currentUser) {
+        if (isMatching) {
+          removeFromQueue();
+        }
+      } else if (!document.hidden && currentUser) {
+        updatePresence();
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
       if (currentUser) {
         deleteDoc(doc(db, "waiting", currentUser.uid)).catch(() => {});
         deleteDoc(doc(db, "online", currentUser.uid)).catch(() => {});

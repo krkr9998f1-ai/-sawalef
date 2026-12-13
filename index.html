@@ -1,415 +1,3 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>سوالف | دردشة نصية عشوائية</title>
-  <style>
-    :root {
-      --bg: #0c0e13;
-      --card: #151922;
-      --card-2: #1c2230;
-      --text: #f3f6fb;
-      --muted: #9aa4b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --danger: #ef4444;
-      --success: #22c55e;
-      --border: rgba(255, 255, 255, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    header {
-      padding: 14px 16px;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-
-    .header-badges {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .online-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.12);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.3);
-      white-space: nowrap;
-    }
-
-    .online-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 8px var(--success);
-      animation: pulse 1.6s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
-
-    .status-pill {
-      font-size: 0.78rem;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--card-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    .status-pill.connected {
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.35);
-    }
-
-    .status-pill.searching {
-      color: #fde047;
-      border-color: rgba(234, 179, 8, 0.35);
-    }
-
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      max-width: 720px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .screen {
-      flex: 1;
-      display: none;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    .screen.active {
-      display: flex;
-    }
-
-    .start-screen {
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      gap: 18px;
-    }
-
-    .hero-badge {
-      font-size: 0.85rem;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 999px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 2rem;
-      font-weight: 900;
-    }
-
-    .desc {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.7;
-      max-width: 420px;
-      font-size: 0.96rem;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 14px;
-      padding: 13px 18px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      cursor: pointer;
-      color: #fff;
-      background: var(--accent);
-      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      min-width: 210px;
-      padding: 15px 24px;
-      font-size: 1.05rem;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      border-radius: 11px;
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      border-radius: 11px;
-    }
-
-    .wait-screen {
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      gap: 16px;
-    }
-
-    .spinner {
-      width: 42px;
-      height: 42px;
-      border: 4px solid rgba(255, 255, 255, 0.12);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.65s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .chat-toolbar {
-      padding: 10px 14px;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      gap: 8px;
-      justify-content: space-between;
-    }
-
-    .messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .msg {
-      max-width: 80%;
-      padding: 10px 14px;
-      border-radius: 16px;
-      line-height: 1.5;
-      font-size: 0.95rem;
-      word-break: break-word;
-    }
-
-    .msg.me {
-      align-self: flex-start;
-      background: var(--accent);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg.them {
-      align-self: flex-end;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
-    }
-
-    .msg.system {
-      align-self: center;
-      max-width: 92%;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.84rem;
-      text-align: center;
-      padding: 6px 10px;
-    }
-
-    .typing-bar {
-      padding: 0 16px 6px;
-      min-height: 22px;
-      font-size: 0.82rem;
-      color: #93c5fd;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      opacity: 0;
-      transition: opacity 0.12s ease;
-    }
-
-    .typing-bar.visible {
-      opacity: 1;
-    }
-
-    .typing-dots {
-      display: inline-flex;
-      gap: 3px;
-      align-items: center;
-    }
-
-    .typing-dots span {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #93c5fd;
-      animation: typingBounce 1s infinite ease-in-out;
-    }
-
-    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
-    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
-
-    @keyframes typingBounce {
-      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
-      40% { transform: translateY(-3px); opacity: 1; }
-    }
-
-    .composer {
-      padding: 10px 12px;
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .composer input {
-      flex: 1;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.96rem;
-      outline: none;
-    }
-
-    .composer input:focus {
-      border-color: var(--accent);
-    }
-
-    .composer button {
-      padding: 12px 18px;
-      border-radius: 12px;
-    }
-
-    .error-text {
-      color: #fca5a5;
-      font-size: 0.86rem;
-      min-height: 20px;
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">
-      <div class="brand-title">سوالف</div>
-    </div>
-    <div class="header-badges">
-      <div class="online-pill" title="المتصلون الآن">
-        <span class="online-dot"></span>
-        <span><span id="onlineCount">0</span> متصل الآن</span>
-      </div>
-      <div id="statusPill" class="status-pill">جارٍ التحضير...</div>
-    </div>
-  </header>
-
-  <main>
-    <section id="startScreen" class="screen start-screen active">
-      <div class="hero-badge">دردشة نصية فورية وعشوائية</div>
-      <h1>سوالف</h1>
-      <p class="desc">
-        ابدأ محادثة نصية عشوائية مع شخص متصل الآن. بدون تسجيل أو تعقيد، ومع إمكانية الانتقال لشخص آخر في أي لحظة.
-      </p>
-      <button id="startBtn" class="btn btn-primary" disabled>ابدأ سوالف</button>
-      <div id="startError" class="error-text"></div>
-    </section>
-
-    <section id="waitScreen" class="screen wait-screen">
-      <div class="spinner"></div>
-      <div style="font-weight: 700; font-size: 1.05rem;">نبحث لك عن شخص متاح الآن...</div>
-      <div class="desc">ابقَ في الصفحة وسنربطك فوراً بمجرد توفر طرف آخر.</div>
-      <button id="cancelWaitBtn" class="btn btn-danger">إلغاء البحث</button>
-    </section>
-
-    <section id="chatScreen" class="screen">
-      <div class="chat-toolbar">
-        <button id="nextBtn" class="btn btn-secondary">التالي (شخص آخر)</button>
-        <button id="leaveBtn" class="btn btn-danger">إنهاء المحادثة</button>
-      </div>
-      <div id="messages" class="messages"></div>
-      <div id="typingBar" class="typing-bar" aria-live="polite">
-        <span class="typing-dots"><span></span><span></span><span></span></span>
-        <span>الطرف الآخر يكتب الآن...</span>
-      </div>
-      <form id="messageForm" class="composer">
-        <input id="messageInput" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" maxlength="1000" required />
-        <button id="sendBtn" type="submit" class="btn">إرسال</button>
-      </form>
-    </section>
-  </main>
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -425,7 +13,6 @@
       where,
       limit,
       orderBy,
-      runTransaction,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -463,7 +50,8 @@
     let currentRoomId = null;
     let searchSessionId = 0;
     let isMatching = false;
-    let isClaimingPartner = false;
+    let isCreatingRoom = false;
+    const triedPartners = new Set();
     let typingStopTimer = null;
     let waitPingTimer = null;
     let lastTypingState = false;
@@ -567,7 +155,7 @@
     function startPresenceTracking() {
       updatePresence();
       if (heartbeatTimer) clearInterval(heartbeatTimer);
-      heartbeatTimer = setInterval(updatePresence, 15000);
+      heartbeatTimer = setInterval(updatePresence, 10000);
 
       if (unsubOnline) unsubOnline();
       unsubOnline = onSnapshot(collection(db, "online"), (snapshot) => {
@@ -575,7 +163,7 @@
         let activeUsers = 0;
         snapshot.forEach((d) => {
           const data = d.data();
-          if (data.lastSeen && now - data.lastSeen < 45000) {
+          if (data.lastSeen && now - data.lastSeen < 35000) {
             activeUsers++;
           }
         });
@@ -621,7 +209,7 @@
       if (unsubMessages) { unsubMessages(); unsubMessages = null; }
 
       isMatching = false;
-      isClaimingPartner = false;
+      isCreatingRoom = false;
       roomEndedHandled = false;
       startBtn.disabled = false;
       nextBtn.disabled = false;
@@ -635,6 +223,8 @@
       showScreen("chat");
       setStatus("متصل بشخص", "connected");
       addSystemMessage("تم الاتصال! ابدأ السوالف الآن.");
+
+      deleteDoc(doc(db, "waiting", currentUser.uid)).catch(() => {});
 
       const roomRef = doc(db, "rooms", roomId);
       unsubRoom = onSnapshot(roomRef, (snap) => {
@@ -655,6 +245,8 @@
         if (data.active === false && data.leftBy && data.leftBy !== currentUser.uid) {
           endRoomUI("الطرف الآخر غادر المحادثة. اضغط «التالي» للبحث عن شخص آخر.", "غادر الطرف الآخر");
         }
+      }, (err) => {
+        endRoomUI("خطأ في الغرفة: " + (err?.code || "permission-denied"));
       });
 
       const msgsQuery = query(
@@ -670,77 +262,55 @@
             addChatMessage(change.doc.id, msg.text || "", msg.senderId === currentUser.uid);
           }
         });
+      }, (err) => {
+        addSystemMessage("خطأ في الرسائل: " + (err?.code || "permission-denied"));
       });
     }
 
-    async function claimCandidateAtomically(partnerId, sessionId) {
-      if (!currentUser || !isMatching || currentRoomId || isClaimingPartner) return false;
-      if (sessionId !== searchSessionId) return false;
-      if (!partnerId || partnerId === currentUser.uid) return false;
+    async function matchWithPartner(partnerId, sessionId) {
+      if (!currentUser || !isMatching || currentRoomId || isCreatingRoom) return false;
+      if (sessionId !== searchSessionId || !partnerId || partnerId === currentUser.uid) return false;
 
-      isClaimingPartner = true;
-      const myWaitRef = doc(db, "waiting", currentUser.uid);
-      const partnerWaitRef = doc(db, "waiting", partnerId);
+      isCreatingRoom = true;
       const newRoomRef = doc(collection(db, "rooms"));
+      const partnerWaitRef = doc(db, "waiting", partnerId);
+      const myWaitRef = doc(db, "waiting", currentUser.uid);
 
       try {
-        const resultRoomId = await runTransaction(db, async (tx) => {
-          if (sessionId !== searchSessionId) return null;
-
-          const [mySnap, partnerSnap] = await Promise.all([
-            tx.get(myWaitRef),
-            tx.get(partnerWaitRef)
-          ]);
-
-          if (mySnap.exists()) {
-            const mData = mySnap.data();
-            if (mData.status === "matched" && mData.roomId) {
-              return mData.roomId;
-            }
-          }
-
-          if (!partnerSnap.exists()) return null;
-          const pData = partnerSnap.data();
-          const isFresh = !pData.updatedAt || (Date.now() - pData.updatedAt < 45000);
-          if (pData.status !== "waiting" || !isFresh) return null;
-
-          tx.set(newRoomRef, {
-            users: [currentUser.uid, partnerId],
-            active: true,
-            typing: {
-              [currentUser.uid]: false,
-              [partnerId]: false
-            },
-            createdAt: serverTimestamp()
-          });
-
-          tx.update(partnerWaitRef, {
-            status: "matched",
-            roomId: newRoomRef.id,
-            matchedWith: currentUser.uid,
-            updatedAt: Date.now()
-          });
-
-          tx.set(myWaitRef, {
-            uid: currentUser.uid,
-            status: "matched",
-            roomId: newRoomRef.id,
-            matchedWith: partnerId,
-            sessionId,
-            updatedAt: Date.now()
-          });
-
-          return newRoomRef.id;
+        await setDoc(newRoomRef, {
+          users: [currentUser.uid, partnerId],
+          active: true,
+          typing: {
+            [currentUser.uid]: false,
+            [partnerId]: false
+          },
+          createdAt: serverTimestamp()
         });
 
-        if (resultRoomId && sessionId === searchSessionId) {
-          attachRoomListeners(resultRoomId, sessionId);
-          deleteDoc(myWaitRef).catch(() => {});
+        await updateDoc(partnerWaitRef, {
+          status: "matched",
+          roomId: newRoomRef.id,
+          matchedWith: currentUser.uid,
+          updatedAt: Date.now()
+        });
+
+        await setDoc(myWaitRef, {
+          uid: currentUser.uid,
+          status: "matched",
+          roomId: newRoomRef.id,
+          matchedWith: partnerId,
+          sessionId,
+          updatedAt: Date.now()
+        });
+
+        if (sessionId === searchSessionId && !currentRoomId) {
+          attachRoomListeners(newRoomRef.id, sessionId);
           return true;
         }
-      } catch (_) {
+      } catch (err) {
+        startError.textContent = "خطأ أثناء الربط: " + (err?.code || err?.message || "غير معروف");
       } finally {
-        isClaimingPartner = false;
+        isCreatingRoom = false;
       }
 
       return false;
@@ -750,7 +320,8 @@
       if (!currentUser) return;
       const sessionId = ++searchSessionId;
       isMatching = true;
-      isClaimingPartner = false;
+      isCreatingRoom = false;
+      triedPartners.clear();
       startBtn.disabled = true;
       nextBtn.disabled = true;
       startError.textContent = "";
@@ -774,7 +345,7 @@
           sessionId,
           updatedAt: Date.now()
         });
-      } catch (_) {
+      } catch (err) {
         if (sessionId !== searchSessionId) return;
         clearMatchingListeners();
         isMatching = false;
@@ -782,7 +353,7 @@
         nextBtn.disabled = false;
         showScreen("start");
         setStatus("متصل", "connected");
-        startError.textContent = "تعذر بدء البحث حالياً، حاول مرة أخرى.";
+        startError.textContent = "تعذر بدء البحث: " + (err?.code || "تحقق من Firestore Rules");
         return;
       }
 
@@ -791,14 +362,13 @@
       waitPingTimer = setInterval(() => {
         if (sessionId !== searchSessionId || !isMatching || currentRoomId) return;
         updateDoc(myWaitRef, { updatedAt: Date.now() }).catch(() => {});
-      }, 10000);
+      }, 6000);
 
       unsubWaitingDoc = onSnapshot(myWaitRef, (d) => {
         if (sessionId !== searchSessionId || !d.exists() || currentRoomId) return;
         const data = d.data();
         if (data.status === "matched" && data.roomId) {
           attachRoomListeners(data.roomId, sessionId);
-          deleteDoc(myWaitRef).catch(() => {});
         }
       });
 
@@ -809,14 +379,14 @@
       );
 
       unsubQueuePool = onSnapshot(poolQuery, async (snapshot) => {
-        if (sessionId !== searchSessionId || !isMatching || currentRoomId || isClaimingPartner) return;
+        if (sessionId !== searchSessionId || !isMatching || currentRoomId || isCreatingRoom) return;
 
         const now = Date.now();
         const candidates = [];
         snapshot.forEach((d) => {
-          if (d.id !== currentUser.uid) {
+          if (d.id !== currentUser.uid && !triedPartners.has(d.id)) {
             const data = d.data();
-            const isFresh = !data.updatedAt || (now - data.updatedAt < 45000);
+            const isFresh = !data.updatedAt || (now - data.updatedAt < 35000);
             if (data.status === "waiting" && isFresh) {
               candidates.push(d.id);
             }
@@ -832,7 +402,8 @@
 
         for (const candidateId of candidates) {
           if (sessionId !== searchSessionId || !isMatching || currentRoomId) break;
-          const success = await claimCandidateAtomically(candidateId, sessionId);
+          triedPartners.add(candidateId);
+          const success = await matchWithPartner(candidateId, sessionId);
           if (success) break;
         }
       });
@@ -843,7 +414,7 @@
     cancelWaitBtn.addEventListener("click", async () => {
       searchSessionId++;
       isMatching = false;
-      isClaimingPartner = false;
+      isCreatingRoom = false;
       clearListeners();
       await removeFromQueue();
       startBtn.disabled = false;
@@ -857,7 +428,7 @@
     leaveBtn.addEventListener("click", async () => {
       searchSessionId++;
       isMatching = false;
-      isClaimingPartner = false;
+      isCreatingRoom = false;
       await leaveCurrentRoom(true);
       await removeFromQueue();
       startBtn.disabled = false;
@@ -901,12 +472,12 @@
         senderId: currentUser.uid,
         clientTime,
         createdAt: serverTimestamp()
-      }).catch(() => {
-        addSystemMessage("تعذر إرسال الرسالة، تحقق من الاتصال.");
+      }).catch((err) => {
+        addSystemMessage("تعذر إرسال الرسالة: " + (err?.code || "تحقق من الاتصال"));
       });
     });
 
-    window.addEventListener("beforeunload", () => {
+    window.addEventListener("pagehide", () => {
       if (currentUser) {
         deleteDoc(doc(db, "waiting", currentUser.uid)).catch(() => {});
         deleteDoc(doc(db, "online", currentUser.uid)).catch(() => {});
@@ -923,12 +494,10 @@
         try {
           setStatus("جارٍ الدخول...", "searching");
           await signInAnonymously(auth);
-        } catch (_) {
+        } catch (err) {
           setStatus("خطأ في الدخول", "");
-          startError.textContent = "تأكد من تفعيل Anonymous في Authentication داخل Firebase.";
+          startError.textContent = "تأكد من تفعيل Anonymous في Authentication داخل Firebase (" + (err?.code || "") + ").";
         }
       }
     });
   </script>
-</body>
-</html>

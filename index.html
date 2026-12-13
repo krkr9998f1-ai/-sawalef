@@ -277,9 +277,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // ثوابت التزامن ومنع الأشباح
     const HEARTBEAT_MS = 4000;
-    const STALE_TIMEOUT_MS = 13000;
+    const STALE_TIMEOUT_MS = 20000;
 
     const statusPill = document.getElementById("statusPill");
     const onlineCountEl = document.getElementById("onlineCount");
@@ -610,7 +609,7 @@
     }
 
     function updatePresence() {
-      if (!currentUser || isUserBanned(currentUser.uid) || document.hidden) return;
+      if (!currentUser || isUserBanned(currentUser.uid)) return;
       setDoc(doc(db, "online", currentUser.uid), {
         uid: currentUser.uid,
         country: myAutoCountry,
@@ -686,6 +685,9 @@
       setStatus("متصل بشخص", "connected");
       addSystemMessage("تم الاتصال! ابدأ السوالف الآن.");
 
+      // حذف سجل الانتظار الخاص بي بعد الربط الناجح
+      deleteDoc(doc(db, "waiting", currentUser.uid)).catch(() => {});
+
       const roomRef = doc(db, "rooms", roomId);
       let announcedCountry = false;
 
@@ -707,7 +709,7 @@
         if (data.active === false && data.leftBy && data.leftBy !== currentUser.uid) {
           endRoomUI("انتهت المحادثة. اضغط «التالي» للبحث عن شخص آخر.", "انتهت المحادثة");
         }
-      }, (err) => {
+      }, () => {
         endRoomUI("تعذر متابعة الغرفة: تحقق من قواعد Firestore.");
       });
 
@@ -720,6 +722,8 @@
             addChatMessage(change.doc.id, msg.text || "", msg.senderId === currentUser.uid);
           }
         });
+      }, () => {
+        addSystemMessage("تعذر تحميل الرسائل: تحقق من صلاحيات الرسائل في Firestore.");
       });
     }
 
@@ -727,9 +731,6 @@
       if (!currentUser || isUserBanned(currentUser.uid) || isUserBanned(partnerId)) return false;
       if (!isMatching || currentRoomId || isClaimingPartner) return false;
       if (sessionId !== searchSessionId || !partnerId || partnerId === currentUser.uid) return false;
-
-      // منع التصادم الحتمي: إذا وجد شخصان بعضهما في نفس اللحظة، صاحب UID الأصغر فقط ينشئ الغرفة
-      if (currentUser.uid > partnerId) return false;
 
       isClaimingPartner = true;
       const myWaitRef = doc(db, "waiting", currentUser.uid);
@@ -739,11 +740,15 @@
       try {
         const resultRoomId = await runTransaction(db, async (tx) => {
           if (sessionId !== searchSessionId) return null;
+
           const [mySnap, partnerSnap] = await Promise.all([tx.get(myWaitRef), tx.get(partnerWaitRef)]);
 
+          // إذا تم ربطي مسبقاً من طرف آخر
           if (mySnap.exists()) {
             const mData = mySnap.data();
-            if (mData.status === "matched" && mData.roomId) return mData.roomId;
+            if (mData.status === "matched" && mData.roomId) {
+              return mData.roomId;
+            }
           }
 
           if (!partnerSnap.exists()) return null;
@@ -753,21 +758,30 @@
           if (pData.status !== "waiting" || !isFresh) return null;
 
           const resolvedPartnerCountry = pData.country || partnerCountry || "دولة أخرى";
+
           tx.set(newRoomRef, {
             users: [currentUser.uid, partnerId],
-            countries: { [currentUser.uid]: myAutoCountry, [partnerId]: resolvedPartnerCountry },
+            countries: {
+              [currentUser.uid]: myAutoCountry,
+              [partnerId]: resolvedPartnerCountry
+            },
             active: true,
             leftBy: null,
             endedAt: null,
-            typing: { [currentUser.uid]: false, [partnerId]: false },
+            typing: {
+              [currentUser.uid]: false,
+              [partnerId]: false
+            },
             createdAt: serverTimestamp()
           });
+
           tx.update(partnerWaitRef, {
             status: "matched",
             roomId: newRoomRef.id,
             matchedWith: currentUser.uid,
             updatedAt: now
           });
+
           tx.set(myWaitRef, {
             uid: currentUser.uid,
             country: myAutoCountry,
@@ -777,18 +791,17 @@
             sessionId,
             updatedAt: now
           });
+
           return newRoomRef.id;
         });
 
         if (resultRoomId && sessionId === searchSessionId) {
           attachRoomListeners(resultRoomId, sessionId);
-          // تأخير حذف سجل الانتظار 8 ثوانٍ حتى يضمن وصول معرف الغرفة للطرفين
-          setTimeout(() => deleteDoc(myWaitRef).catch(() => {}), 8000);
           return true;
         }
       } catch (err) {
         if (err && err.code === "permission-denied") {
-          startError.textContent = "خطأ صلاحيات Firebase Rules على waiting أو rooms.";
+          startError.textContent = "مشكلة صلاحيات في Firestore Rules: تأكد من نشر التعديلات.";
         }
       } finally {
         isClaimingPartner = false;
@@ -831,29 +844,26 @@
         nextBtn.disabled = false;
         showScreen("start");
         setStatus("متصل", "connected");
-        startError.textContent = "تعذر بدء البحث (تحقق من صلاحيات Firestore).";
+        startError.textContent = "تعذر بدء البحث: تحقق من قواعد Firestore و Anonymous Auth.";
         return;
       }
 
       if (sessionId !== searchSessionId) return;
 
-      // نبضة سريعة كل 4 ثوانٍ لإثبات أن المستخدم ما زال في الصفحة
       waitPingTimer = setInterval(() => {
-        if (sessionId !== searchSessionId || !isMatching || currentRoomId || document.hidden) return;
+        if (sessionId !== searchSessionId || !isMatching || currentRoomId) return;
         updateDoc(myWaitRef, { updatedAt: Date.now(), country: myAutoCountry }).catch(() => {});
+        updatePresence();
       }, HEARTBEAT_MS);
 
-      // الاستماع لوثيقتي الشخصية في حال قام الطرف الآخر بربطي
       unsubWaitingDoc = onSnapshot(myWaitRef, (d) => {
         if (sessionId !== searchSessionId || !d.exists() || currentRoomId) return;
         const data = d.data();
         if (data.status === "matched" && data.roomId && !isUserBanned(data.matchedWith)) {
           attachRoomListeners(data.roomId, sessionId);
-          setTimeout(() => deleteDoc(myWaitRef).catch(() => {}), 8000);
         }
       });
 
-      // البحث عن منتظرين نشطين فعلياً
       const poolQuery = query(collection(db, "waiting"), where("status", "==", "waiting"), limit(25));
       unsubQueuePool = onSnapshot(poolQuery, async (snapshot) => {
         if (sessionId !== searchSessionId || !isMatching || currentRoomId || isClaimingPartner) return;
@@ -1358,17 +1368,6 @@
       setDoc(msgRef, { text, senderId: currentUser.uid, clientTime, createdAt: serverTimestamp() }).catch(() => {
         addSystemMessage("تعذر إرسال الرسالة، تحقق من الاتصال.");
       });
-    });
-
-    // تنظيف فوري عند الخروج أو إخفاء الصفحة على الجوال
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden && currentUser) {
-        if (isMatching) {
-          removeFromQueue();
-        }
-      } else if (!document.hidden && currentUser) {
-        updatePresence();
-      }
     });
 
     window.addEventListener("pagehide", () => {

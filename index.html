@@ -242,6 +242,24 @@
       display: flex;
       gap: 8px;
       justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .partner-country-tag {
+      font-size: 0.8rem;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .messages {
@@ -395,8 +413,11 @@
 
     <section id="chatScreen" class="screen">
       <div class="chat-toolbar">
-        <button id="nextBtn" class="btn btn-secondary">التالي (شخص آخر)</button>
-        <button id="leaveBtn" class="btn btn-danger">إنهاء المحادثة</button>
+        <div id="partnerCountryTag" class="partner-country-tag">الطرف الآخر: —</div>
+        <div class="toolbar-actions">
+          <button id="nextBtn" class="btn btn-secondary">التالي (شخص آخر)</button>
+          <button id="leaveBtn" class="btn btn-danger">إنهاء المحادثة</button>
+        </div>
       </div>
       <div id="messages" class="messages"></div>
       <div id="typingBar" class="typing-bar" aria-live="polite">
@@ -439,12 +460,15 @@
       measurementId: "G-QLDW4RJ9JP"
     };
 
+    const BANNED_UIDS = new Set([]);
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
     const statusPill = document.getElementById("statusPill");
     const onlineCountEl = document.getElementById("onlineCount");
+    const partnerCountryTag = document.getElementById("partnerCountryTag");
     const startScreen = document.getElementById("startScreen");
     const waitScreen = document.getElementById("waitScreen");
     const chatScreen = document.getElementById("chatScreen");
@@ -458,6 +482,42 @@
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
     const sendBtn = document.getElementById("sendBtn");
+
+    function detectCountryAutomatically() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        const map = {
+          "Asia/Riyadh": "السعودية",
+          "Asia/Jeddah": "السعودية",
+          "Asia/Dubai": "الإمارات",
+          "Asia/Kuwait": "الكويت",
+          "Asia/Qatar": "قطر",
+          "Asia/Bahrain": "البحرين",
+          "Asia/Muscat": "عُمان",
+          "Africa/Cairo": "مصر",
+          "Asia/Amman": "الأردن",
+          "Asia/Baghdad": "العراق",
+          "Africa/Casablanca": "المغرب",
+          "Africa/Algiers": "الجزائر",
+          "Africa/Tunis": "تونس",
+          "Asia/Beirut": "لبنان",
+          "Asia/Gaza": "فلسطين",
+          "Asia/Hebron": "فلسطين",
+          "Asia/Aden": "اليمن",
+          "Africa/Tripoli": "ليبيا",
+          "Africa/Khartoum": "السودان"
+        };
+        if (map[tz]) return map[tz];
+        if (tz.startsWith("Asia/Riyadh")) return "السعودية";
+      } catch (_) {}
+      return "دولة أخرى";
+    }
+
+    const myAutoCountry = detectCountryAutomatically();
+
+    function isUserBanned(uid) {
+      return Boolean(uid && BANNED_UIDS.has(uid));
+    }
 
     let currentUser = null;
     let currentRoomId = null;
@@ -517,7 +577,7 @@
 
     function setMyTyping(isTyping, roomIdOverride = null) {
       const roomId = roomIdOverride || currentRoomId;
-      if (!currentUser || !roomId || roomEndedHandled) return;
+      if (!currentUser || !roomId || roomEndedHandled || isUserBanned(currentUser.uid)) return;
       if (lastTypingState === isTyping && !roomIdOverride) return;
       lastTypingState = isTyping;
       updateDoc(doc(db, "rooms", roomId), {
@@ -557,9 +617,10 @@
     }
 
     function updatePresence() {
-      if (!currentUser) return;
+      if (!currentUser || isUserBanned(currentUser.uid)) return;
       setDoc(doc(db, "online", currentUser.uid), {
         uid: currentUser.uid,
+        country: myAutoCountry,
         lastSeen: Date.now()
       }).catch(() => {});
     }
@@ -575,13 +636,13 @@
         let activeUsers = 0;
         snapshot.forEach((d) => {
           const data = d.data();
-          if (data.lastSeen && now - data.lastSeen < 45000) {
+          if (data.lastSeen && now - data.lastSeen < 45000 && !isUserBanned(d.id)) {
             activeUsers++;
           }
         });
-        onlineCountEl.textContent = Math.max(activeUsers, currentUser ? 1 : 0);
+        onlineCountEl.textContent = Math.max(activeUsers, currentUser && !isUserBanned(currentUser.uid) ? 1 : 0);
       }, () => {
-        onlineCountEl.textContent = currentUser ? "1" : "0";
+        onlineCountEl.textContent = currentUser && !isUserBanned(currentUser.uid) ? "1" : "0";
       });
     }
 
@@ -628,6 +689,7 @@
       currentRoomId = roomId;
       renderedMessageIds.clear();
       messagesEl.innerHTML = "";
+      partnerCountryTag.textContent = "الطرف الآخر: —";
       messageInput.disabled = false;
       sendBtn.disabled = false;
       messageInput.focus();
@@ -637,6 +699,8 @@
       addSystemMessage("تم الاتصال! ابدأ السوالف الآن.");
 
       const roomRef = doc(db, "rooms", roomId);
+      let announcedCountry = false;
+
       unsubRoom = onSnapshot(roomRef, (snap) => {
         if (currentRoomId !== roomId) return;
 
@@ -646,6 +710,18 @@
         }
 
         const data = snap.data();
+        const countriesMap = data.countries || {};
+        const otherCountryEntry = Object.entries(countriesMap).find(
+          ([uid]) => uid !== currentUser.uid
+        );
+        const otherCountry = otherCountryEntry ? otherCountryEntry[1] : "دولة أخرى";
+        partnerCountryTag.textContent = "الطرف الآخر: " + otherCountry;
+
+        if (!announcedCountry && otherCountryEntry) {
+          announcedCountry = true;
+          addSystemMessage("الطرف الآخر من: " + otherCountry);
+        }
+
         const typingMap = data.typing || {};
         const otherTyping = Object.entries(typingMap).some(
           ([uid, val]) => uid !== currentUser.uid && Boolean(val)
@@ -673,8 +749,9 @@
       });
     }
 
-    async function claimCandidateAtomically(partnerId, sessionId) {
-      if (!currentUser || !isMatching || currentRoomId || isClaimingPartner) return false;
+    async function claimCandidateAtomically(partnerId, partnerCountry, sessionId) {
+      if (!currentUser || isUserBanned(currentUser.uid) || isUserBanned(partnerId)) return false;
+      if (!isMatching || currentRoomId || isClaimingPartner) return false;
       if (sessionId !== searchSessionId) return false;
       if (!partnerId || partnerId === currentUser.uid) return false;
 
@@ -704,9 +781,17 @@
           const isFresh = !pData.updatedAt || (Date.now() - pData.updatedAt < 45000);
           if (pData.status !== "waiting" || !isFresh) return null;
 
+          const resolvedPartnerCountry = pData.country || partnerCountry || "دولة أخرى";
+
           tx.set(newRoomRef, {
             users: [currentUser.uid, partnerId],
+            countries: {
+              [currentUser.uid]: myAutoCountry,
+              [partnerId]: resolvedPartnerCountry
+            },
             active: true,
+            leftBy: null,
+            endedAt: null,
             typing: {
               [currentUser.uid]: false,
               [partnerId]: false
@@ -723,6 +808,7 @@
 
           tx.set(myWaitRef, {
             uid: currentUser.uid,
+            country: myAutoCountry,
             status: "matched",
             roomId: newRoomRef.id,
             matchedWith: partnerId,
@@ -748,12 +834,20 @@
 
     async function findOrWaitForPartner() {
       if (!currentUser) return;
+      if (isUserBanned(currentUser.uid)) {
+        startBtn.disabled = true;
+        setStatus("محظور", "");
+        startError.textContent = "تم حظر هذا الحساب من استخدام الدردشة.";
+        return;
+      }
+
       const sessionId = ++searchSessionId;
       isMatching = true;
       isClaimingPartner = false;
       startBtn.disabled = true;
       nextBtn.disabled = true;
       startError.textContent = "";
+      updatePresence();
 
       try {
         await leaveCurrentRoom(true);
@@ -768,6 +862,7 @@
       try {
         await setDoc(myWaitRef, {
           uid: currentUser.uid,
+          country: myAutoCountry,
           status: "waiting",
           roomId: null,
           matchedWith: null,
@@ -790,13 +885,13 @@
 
       waitPingTimer = setInterval(() => {
         if (sessionId !== searchSessionId || !isMatching || currentRoomId) return;
-        updateDoc(myWaitRef, { updatedAt: Date.now() }).catch(() => {});
+        updateDoc(myWaitRef, { updatedAt: Date.now(), country: myAutoCountry }).catch(() => {});
       }, 10000);
 
       unsubWaitingDoc = onSnapshot(myWaitRef, (d) => {
         if (sessionId !== searchSessionId || !d.exists() || currentRoomId) return;
         const data = d.data();
-        if (data.status === "matched" && data.roomId) {
+        if (data.status === "matched" && data.roomId && !isUserBanned(data.matchedWith)) {
           attachRoomListeners(data.roomId, sessionId);
           deleteDoc(myWaitRef).catch(() => {});
         }
@@ -814,11 +909,11 @@
         const now = Date.now();
         const candidates = [];
         snapshot.forEach((d) => {
-          if (d.id !== currentUser.uid) {
+          if (d.id !== currentUser.uid && !isUserBanned(d.id)) {
             const data = d.data();
             const isFresh = !data.updatedAt || (now - data.updatedAt < 45000);
             if (data.status === "waiting" && isFresh) {
-              candidates.push(d.id);
+              candidates.push({ id: d.id, country: data.country || "دولة أخرى" });
             }
           }
         });
@@ -830,9 +925,9 @@
           [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
         }
 
-        for (const candidateId of candidates) {
+        for (const candidate of candidates) {
           if (sessionId !== searchSessionId || !isMatching || currentRoomId) break;
-          const success = await claimCandidateAtomically(candidateId, sessionId);
+          const success = await claimCandidateAtomically(candidate.id, candidate.country, sessionId);
           if (success) break;
         }
       });
@@ -882,6 +977,10 @@
     messageForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!currentRoomId || !currentUser || messageInput.disabled || roomEndedHandled) return;
+      if (isUserBanned(currentUser.uid)) {
+        endRoomUI("تم حظر هذا الحساب من إرسال الرسائل.", "محظور");
+        return;
+      }
       const text = messageInput.value.trim();
       if (!text) return;
 
@@ -916,6 +1015,12 @@
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         currentUser = user;
+        if (isUserBanned(user.uid)) {
+          startBtn.disabled = true;
+          setStatus("محظور", "");
+          startError.textContent = "تم حظر هذا الحساب من استخدام الدردشة.";
+          return;
+        }
         startBtn.disabled = false;
         setStatus("جاهز للسوالف", "connected");
         startPresenceTracking();

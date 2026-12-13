@@ -6,14 +6,16 @@
   <title>سوالف | دردشة نصية عشوائية</title>
   <style>
     :root {
-      --bg: #0c0e13;
-      --card: #151922;
-      --card-2: #1c2230;
+      --bg: #0b0e14;
+      --card: #141923;
+      --card-2: #1b2230;
+      --card-3: #222b3d;
       --text: #f3f6fb;
-      --muted: #9aa4b8;
+      --muted: #98a4ba;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
       --danger: #ef4444;
+      --warn: #f59e0b;
       --success: #22c55e;
       --border: rgba(255, 255, 255, 0.08);
     }
@@ -29,7 +31,7 @@
       overflow: hidden;
     }
     header {
-      padding: 14px 16px;
+      padding: 13px 16px;
       background: var(--card);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -38,7 +40,7 @@
       gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.3px; cursor: pointer; user-select: none; }
+    .brand-title { font-size: 1.18rem; font-weight: 850; letter-spacing: -0.3px; cursor: pointer; user-select: none; }
     .header-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .online-pill {
       display: inline-flex;
@@ -76,18 +78,18 @@
     }
     .status-pill.connected { color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
     .status-pill.searching { color: #fde047; border-color: rgba(234, 179, 8, 0.35); }
-    main { flex: 1; display: flex; flex-direction: column; min-height: 0; max-width: 720px; width: 100%; margin: 0 auto; }
+    main { flex: 1; display: flex; flex-direction: column; min-height: 0; max-width: 760px; width: 100%; margin: 0 auto; }
     .screen { flex: 1; display: none; flex-direction: column; min-height: 0; }
     .screen.active { display: flex; }
     .start-screen { align-items: center; justify-content: center; padding: 24px; text-align: center; gap: 18px; }
     .hero-badge { font-size: 0.85rem; color: var(--muted); background: var(--card); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; }
-    h1 { margin: 0; font-size: 2rem; font-weight: 900; }
-    .desc { margin: 0; color: var(--muted); line-height: 1.7; max-width: 420px; font-size: 0.96rem; }
+    h1 { margin: 0; font-size: 2.05rem; font-weight: 900; }
+    .desc { margin: 0; color: var(--muted); line-height: 1.7; max-width: 440px; font-size: 0.96rem; }
     .btn {
       border: none;
-      border-radius: 14px;
-      padding: 13px 18px;
-      font-size: 0.98rem;
+      border-radius: 13px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       color: #fff;
@@ -95,20 +97,22 @@
       transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
     }
     .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); min-width: 210px; padding: 15px 24px; font-size: 1.05rem; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); min-width: 215px; padding: 15px 24px; font-size: 1.05rem; }
     .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); padding: 10px 14px; font-size: 0.88rem; border-radius: 11px; }
-    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); padding: 10px 14px; font-size: 0.88rem; border-radius: 11px; }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); padding: 9px 13px; font-size: 0.86rem; border-radius: 10px; }
+    .btn-warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); padding: 9px 13px; font-size: 0.86rem; border-radius: 10px; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); padding: 9px 13px; font-size: 0.86rem; border-radius: 10px; }
+    .btn-success { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); padding: 9px 13px; font-size: 0.86rem; border-radius: 10px; }
     .btn-mini { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
     .wait-screen { align-items: center; justify-content: center; padding: 24px; text-align: center; gap: 16px; }
     .spinner { width: 42px; height: 42px; border: 4px solid rgba(255, 255, 255, 0.12); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.65s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .chat-toolbar { padding: 10px 14px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
-    .toolbar-actions { display: flex; gap: 8px; align-items: center; }
+    .toolbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .partner-country-tag { font-size: 0.8rem; color: #93c5fd; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.28); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
     .messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; line-height: 1.5; font-size: 0.95rem; word-break: break-word; }
+    .msg { max-width: 82%; padding: 10px 14px; border-radius: 16px; line-height: 1.55; font-size: 0.95rem; word-break: break-word; }
     .msg.me { align-self: flex-start; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
     .msg.them { align-self: flex-end; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
     .msg.system { align-self: center; max-width: 92%; background: transparent; color: var(--muted); font-size: 0.84rem; text-align: center; padding: 6px 10px; }
@@ -127,23 +131,28 @@
     .composer input:focus { border-color: var(--accent); }
     .composer button { padding: 12px 18px; border-radius: 12px; }
     .error-text { color: #fca5a5; font-size: 0.86rem; min-height: 20px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 70; }
     .modal-backdrop.open { display: flex; }
-    .modal-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-card { width: 100%; max-width: 410px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
     .modal-input { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 11px; padding: 11px 12px; font-size: 0.95rem; outline: none; }
     .owner-panel { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: none; flex-direction: column; min-height: 0; }
     .owner-panel.open { display: flex; }
     .owner-header { padding: 12px 14px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .owner-stats-strip { padding: 8px 14px; background: rgba(20, 25, 35, 0.75); border-bottom: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .stat-chip { font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--border); color: var(--muted); }
     .owner-tabs { padding: 8px 14px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .tab-btn { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-2); color: var(--muted); font-size: 0.8rem; font-weight: 700; cursor: pointer; }
     .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .owner-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; max-width: 780px; width: 100%; margin: 0 auto; }
+    .owner-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; max-width: 820px; width: 100%; margin: 0 auto; }
     .owner-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .owner-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .uid-chip { font-family: monospace; font-size: 0.76rem; background: var(--card-2); color: #cbd5e1; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border); word-break: break-all; }
-    .badge-live { font-size: 0.74rem; padding: 3px 8px; border-radius: 999px; background: rgba(34, 197, 94, 0.14); color: #86efac; }
-    .badge-ended { font-size: 0.74rem; padding: 3px 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.15); color: var(--muted); }
-    .log-msg { background: var(--card-2); border: 1px solid var(--border); border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; }
+    .uid-chip { font-family: monospace; font-size: 0.75rem; background: var(--card-2); color: #cbd5e1; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border); word-break: break-all; }
+    .badge-live { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(34, 197, 94, 0.14); color: #86efac; }
+    .badge-ended { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(148, 163, 184, 0.15); color: var(--muted); }
+    .badge-watch { font-size: 0.74rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .feed-stream { display: flex; flex-direction: column; gap: 8px; max-height: 52dvh; overflow-y: auto; padding: 4px; }
+    .log-msg { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .log-msg.new-flash { border-color: rgba(59, 130, 246, 0.65); background: var(--card-3); }
     .toast-bar { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--card-2); color: #fff; border: 1px solid rgba(59, 130, 246, 0.45); padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
     .toast-bar.show { opacity: 1; }
   </style>
@@ -194,7 +203,7 @@
   </main>
   <div id="ownerAuthModal" class="modal-backdrop">
     <form id="ownerAuthForm" class="modal-card">
-      <div style="font-weight: 800; font-size: 1.02rem;">دخول الأونر</div>
+      <div style="font-weight: 850; font-size: 1.04rem;">دخول الأونر</div>
       <input id="ownerPassInput" class="modal-input" type="password" placeholder="أدخل رمز الدخول..." autocomplete="off" required />
       <div id="ownerAuthError" class="error-text"></div>
       <div class="owner-row">
@@ -203,13 +212,30 @@
       </div>
     </form>
   </div>
+  <div id="ownerActionModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div id="actionModalTitle" style="font-weight: 850; font-size: 1.02rem;">قرار إداري</div>
+      <div id="actionModalDesc" class="desc" style="font-size: 0.88rem;"></div>
+      <input id="actionReasonInput" class="modal-input" type="text" placeholder="سبب القرار (اختياري)..." autocomplete="off" style="display:none;" />
+      <div id="actionModalError" class="error-text"></div>
+      <div class="owner-row">
+        <button id="confirmActionBtn" type="button" class="btn btn-danger btn-mini">تأكيد القرار</button>
+        <button id="cancelActionBtn" type="button" class="btn btn-secondary btn-mini">إلغاء</button>
+      </div>
+    </div>
+  </div>
   <section id="ownerPanel" class="owner-panel">
     <div class="owner-header">
-      <div style="font-weight: 800; font-size: 1rem;">لوحة الأونر — سوالف</div>
+      <div style="font-weight: 850; font-size: 1.02rem;">غرفة قيادة الأونر — سوالف</div>
       <div class="toolbar-actions">
         <button id="refreshOwnerBtn" type="button" class="btn btn-secondary btn-mini">تحديث</button>
-        <button id="closeOwnerPanelBtn" type="button" class="btn btn-danger btn-mini">خروج من اللوحة</button>
+        <button id="closeOwnerPanelBtn" type="button" class="btn btn-danger btn-mini">إغلاق اللوحة</button>
       </div>
+    </div>
+    <div class="owner-stats-strip">
+      <span id="statLiveRooms" class="stat-chip">نشطة: 0</span>
+      <span id="statEndedRooms" class="stat-chip">منتهية: 0</span>
+      <span id="statBannedCount" class="stat-chip">محظورون: 0</span>
     </div>
     <div class="owner-tabs">
       <button id="tabAllRooms" type="button" class="tab-btn active">كل الغرف</button>
@@ -238,7 +264,7 @@
       measurementId: "G-QLDW4RJ9JP"
     };
 
-    const OWNER_PASSCODE = "sawalef-owner";
+    const OWNER_PASSCODE = "ksa-109238";
     const BANNED_UIDS = new Set([]);
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -266,9 +292,19 @@
     const ownerPassInput = document.getElementById("ownerPassInput");
     const ownerAuthError = document.getElementById("ownerAuthError");
     const closeAuthModalBtn = document.getElementById("closeAuthModalBtn");
+    const ownerActionModal = document.getElementById("ownerActionModal");
+    const actionModalTitle = document.getElementById("actionModalTitle");
+    const actionModalDesc = document.getElementById("actionModalDesc");
+    const actionReasonInput = document.getElementById("actionReasonInput");
+    const actionModalError = document.getElementById("actionModalError");
+    const confirmActionBtn = document.getElementById("confirmActionBtn");
+    const cancelActionBtn = document.getElementById("cancelActionBtn");
     const ownerPanel = document.getElementById("ownerPanel");
     const refreshOwnerBtn = document.getElementById("refreshOwnerBtn");
     const closeOwnerPanelBtn = document.getElementById("closeOwnerPanelBtn");
+    const statLiveRooms = document.getElementById("statLiveRooms");
+    const statEndedRooms = document.getElementById("statEndedRooms");
+    const statBannedCount = document.getElementById("statBannedCount");
     const tabAllRooms = document.getElementById("tabAllRooms");
     const tabActiveRooms = document.getElementById("tabActiveRooms");
     const tabEndedRooms = document.getElementById("tabEndedRooms");
@@ -321,9 +357,11 @@
     let currentOwnerTab = "all";
     let inspectedRoom = null;
     let inspectedLiveWatch = false;
+    let seenInspectorMsgIds = new Set();
     let unsubInspectedRoom = null;
     let unsubInspectedMsgs = null;
     let unsubBannedDocs = null;
+    let pendingActionCallback = null;
     let unsubRoom = null;
     let unsubMessages = null;
     let unsubWaitingDoc = null;
@@ -334,6 +372,47 @@
     let tapResetTimer = null;
     let toastTimer = null;
 
+    function showToast(text) {
+      toastBar.textContent = text;
+      toastBar.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastBar.classList.remove("show"), 1900);
+    }
+
+    function copyText(text) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("تم النسخ")).catch(() => {});
+      }
+    }
+
+    function openActionModal({ title, desc, requireReason = false, confirmLabel = "تأكيد", confirmClass = "btn-danger", onConfirm }) {
+      actionModalTitle.textContent = title;
+      actionModalDesc.textContent = desc;
+      actionModalError.textContent = "";
+      actionReasonInput.value = "";
+      actionReasonInput.style.display = requireReason ? "block" : "none";
+      confirmActionBtn.textContent = confirmLabel;
+      confirmActionBtn.className = `btn ${confirmClass} btn-mini`;
+      pendingActionCallback = onConfirm;
+      ownerActionModal.classList.add("open");
+      if (requireReason) setTimeout(() => actionReasonInput.focus(), 50);
+    }
+
+    function closeActionModal() {
+      pendingActionCallback = null;
+      ownerActionModal.classList.remove("open");
+    }
+
+    cancelActionBtn.addEventListener("click", closeActionModal);
+    confirmActionBtn.addEventListener("click", async () => {
+      if (!pendingActionCallback) return;
+      const fn = pendingActionCallback;
+      const reason = actionReasonInput.value.trim();
+      closeActionModal();
+      await fn(reason);
+    });
+
     function openOwnerFlow() {
       if (isOwnerUnlocked) {
         ownerPanel.classList.add("open");
@@ -343,20 +422,6 @@
         ownerPassInput.value = "";
         ownerAuthModal.classList.add("open");
         setTimeout(() => ownerPassInput.focus(), 50);
-      }
-    }
-
-    function showToast(text) {
-      toastBar.textContent = text;
-      toastBar.classList.add("show");
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastBar.classList.remove("show"), 1800);
-    }
-
-    function copyText(text) {
-      if (!text) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast("تم النسخ")).catch(() => {});
       }
     }
 
@@ -380,11 +445,24 @@
       return true;
     }
 
+    function updateStatsStrip(rooms = []) {
+      let live = 0;
+      let ended = 0;
+      rooms.forEach((r) => {
+        if (r.active !== false) live++;
+        else ended++;
+      });
+      statLiveRooms.textContent = `نشطة: ${live}`;
+      statEndedRooms.textContent = `منتهية: ${ended}`;
+      statBannedCount.textContent = `محظورون: ${BANNED_UIDS.size}`;
+    }
+
     function startBanListener() {
       if (unsubBannedDocs) unsubBannedDocs();
       unsubBannedDocs = onSnapshot(collection(db, "bannedUsers"), (snap) => {
         BANNED_UIDS.clear();
         snap.forEach((d) => BANNED_UIDS.add(d.id));
+        statBannedCount.textContent = `محظورون: ${BANNED_UIDS.size}`;
         enforceBanIfNeeded();
         if (ownerPanel.classList.contains("open") && currentOwnerTab === "banned") {
           renderBannedList();
@@ -395,11 +473,16 @@
     async function banUid(uid, reason = "إساءة في الدردشة") {
       if (!uid) return;
       BANNED_UIDS.add(uid);
+      statBannedCount.textContent = `محظورون: ${BANNED_UIDS.size}`;
       try {
-        await setDoc(doc(db, "bannedUsers", uid), { uid, reason, bannedAt: serverTimestamp() });
+        await setDoc(doc(db, "bannedUsers", uid), {
+          uid,
+          reason: reason || "مخالفة في الدردشة",
+          bannedAt: serverTimestamp()
+        });
         await deleteDoc(doc(db, "waiting", uid)).catch(() => {});
         await deleteDoc(doc(db, "online", uid)).catch(() => {});
-        showToast("تم تبنيد الحساب");
+        showToast("تم تبنيد الحساب فوراً");
       } catch (_) {
         showToast("تعذر حفظ التبنيد");
       }
@@ -408,12 +491,38 @@
     async function unbanUid(uid) {
       if (!uid) return;
       BANNED_UIDS.delete(uid);
+      statBannedCount.textContent = `محظورون: ${BANNED_UIDS.size}`;
       try {
         await deleteDoc(doc(db, "bannedUsers", uid));
         showToast("تم فك التبنيد");
         if (currentOwnerTab === "banned") renderBannedList();
       } catch (_) {
         showToast("تعذر فك التبنيد");
+      }
+    }
+
+    async function forceCloseRoom(roomId, reason = "تم إنهاء الغرفة بقرار الأونر") {
+      if (!roomId) return;
+      try {
+        await updateDoc(doc(db, "rooms", roomId), {
+          active: false,
+          leftBy: "OWNER_DECISION",
+          endedAt: serverTimestamp(),
+          ownerNote: reason
+        });
+        showToast("تم إنهاء الغرفة بقرار الأونر");
+      } catch (_) {
+        showToast("تعذر إنهاء الغرفة");
+      }
+    }
+
+    async function deleteMessageFromRoom(roomId, msgId) {
+      if (!roomId || !msgId) return;
+      try {
+        await deleteDoc(doc(db, "rooms", roomId, "messages", msgId));
+        showToast("تم حذف الرسالة");
+      } catch (_) {
+        showToast("تعذر حذف الرسالة");
       }
     }
 
@@ -578,7 +687,7 @@
         const otherTyping = Object.entries(typingMap).some(([uid, val]) => uid !== currentUser.uid && Boolean(val));
         setPartnerTyping(otherTyping && data.active !== false && !roomEndedHandled);
         if (data.active === false && data.leftBy && data.leftBy !== currentUser.uid) {
-          endRoomUI("الطرف الآخر غادر المحادثة. اضغط «التالي» للبحث عن شخص آخر.", "غادر الطرف الآخر");
+          endRoomUI("انتهت المحادثة. اضغط «التالي» للبحث عن شخص آخر.", "انتهت المحادثة");
         }
       });
 
@@ -711,6 +820,7 @@
       currentOwnerTab = tab;
       inspectedRoom = null;
       inspectedLiveWatch = false;
+      seenInspectorMsgIds.clear();
       stopInspectedWatchers();
       tabAllRooms.classList.toggle("active", tab === "all");
       tabActiveRooms.classList.toggle("active", tab === "active");
@@ -723,24 +833,26 @@
     async function loadRoomsList() {
       if (!isOwnerUnlocked) return;
       inspectedRoom = null;
+      inspectedLiveWatch = false;
       stopInspectedWatchers();
       ownerBody.innerHTML = `<div class="desc">جارٍ جلب الغرف...</div>`;
       try {
-        const snap = await getDocs(query(collection(db, "rooms"), limit(25)));
-        const items = [];
-        snap.forEach((d) => {
-          const data = d.data();
-          const isLive = data.active !== false;
-          if (currentOwnerTab === "active" && !isLive) return;
-          if (currentOwnerTab === "ended" && isLive) return;
-          items.push({ id: d.id, ...data });
+        const snap = await getDocs(query(collection(db, "rooms"), limit(30)));
+        const allRooms = [];
+        snap.forEach((d) => allRooms.push({ id: d.id, ...d.data() }));
+        updateStatsStrip(allRooms);
+        const filtered = allRooms.filter((r) => {
+          const isLive = r.active !== false;
+          if (currentOwnerTab === "active") return isLive;
+          if (currentOwnerTab === "ended") return !isLive;
+          return true;
         });
-        if (!items.length) {
+        if (!filtered.length) {
           ownerBody.innerHTML = `<div class="desc">لا توجد غرف مطابقة حالياً.</div>`;
           return;
         }
         ownerBody.innerHTML = "";
-        items.forEach((room) => {
+        filtered.forEach((room) => {
           const users = Array.isArray(room.users) ? room.users : [];
           const countries = room.countries || {};
           const isLive = room.active !== false;
@@ -750,7 +862,7 @@
           top.className = "owner-row";
           top.innerHTML = `<span class="${isLive ? "badge-live" : "badge-ended"}">${isLive ? "نشطة الآن" : "منتهية"}</span><span class="uid-chip">غرفة: ${room.id}</span>`;
           const info = document.createElement("div");
-          info.style.fontSize = "0.84rem";
+          info.style.fontSize = "0.85rem";
           info.style.color = "var(--muted)";
           info.textContent = users.length ? users.map((u) => `${countries[u] || "دولة أخرى"}`).join(" × ") : "بدون أطراف";
           const actions = document.createElement("div");
@@ -758,16 +870,44 @@
           const openBtn = document.createElement("button");
           openBtn.type = "button";
           openBtn.className = "btn btn-secondary btn-mini";
-          openBtn.textContent = "دخول وقراءة الرسائل";
+          openBtn.textContent = "دخول ومراقبة الغرفة";
           openBtn.addEventListener("click", () => openRoomInspector(room));
+          if (isLive) {
+            const closeRoomBtn = document.createElement("button");
+            closeRoomBtn.type = "button";
+            closeRoomBtn.className = "btn btn-warn btn-mini";
+            closeRoomBtn.textContent = "إنهاء الغرفة بقرار";
+            closeRoomBtn.addEventListener("click", () => {
+              openActionModal({
+                title: "إنهاء الغرفة بقرار الأونر",
+                desc: `سيتم إنهاء الغرفة ${room.id} فوراً لجميع أطرافها.`,
+                requireReason: true,
+                confirmLabel: "إنهاء الآن",
+                confirmClass: "btn-warn",
+                onConfirm: async (reason) => {
+                  await forceCloseRoom(room.id, reason);
+                  loadRoomsList();
+                }
+              });
+            });
+            actions.appendChild(closeRoomBtn);
+          }
           const delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.className = "btn btn-danger btn-mini";
           delBtn.textContent = "حذف الغرفة";
-          delBtn.addEventListener("click", async () => {
-            await deleteDoc(doc(db, "rooms", room.id)).catch(() => {});
-            showToast("تم حذف الغرفة");
-            loadRoomsList();
+          delBtn.addEventListener("click", () => {
+            openActionModal({
+              title: "حذف الغرفة نهائياً",
+              desc: `هل تريد حذف الغرفة ${room.id} من السجلات؟`,
+              confirmLabel: "حذف الغرفة",
+              confirmClass: "btn-danger",
+              onConfirm: async () => {
+                await deleteDoc(doc(db, "rooms", room.id)).catch(() => {});
+                showToast("تم حذف الغرفة");
+                loadRoomsList();
+              }
+            });
           });
           actions.appendChild(openBtn);
           actions.appendChild(delBtn);
@@ -781,7 +921,7 @@
       }
     }
 
-    function renderRoomMessages(msgsDocs, roomData) {
+    function renderRoomMessages(msgsDocs, roomData, highlightNew = false) {
       const logBox = document.getElementById("inspectorMessagesBox");
       if (!logBox) return;
       logBox.innerHTML = "";
@@ -794,8 +934,10 @@
         const m = mDoc.data();
         const sender = m.senderId || "غير معروف";
         const banned = isUserBanned(sender);
+        const isFreshMsg = highlightNew && !seenInspectorMsgIds.has(mDoc.id);
+        seenInspectorMsgIds.add(mDoc.id);
         const row = document.createElement("div");
-        row.className = "log-msg";
+        row.className = "log-msg" + (isFreshMsg ? " new-flash" : "");
         const head = document.createElement("div");
         head.className = "owner-row";
         const meta = document.createElement("span");
@@ -812,29 +954,50 @@
         const banBtn = document.createElement("button");
         banBtn.type = "button";
         banBtn.className = banned ? "btn btn-secondary btn-mini" : "btn btn-danger btn-mini";
-        banBtn.textContent = banned ? "محظور" : "تبنيد";
+        banBtn.textContent = banned ? "مبنّد" : "تبنيد فوري";
         banBtn.disabled = banned;
-        banBtn.addEventListener("click", async () => {
-          await banUid(sender, "مخالفة في محادثة سوالف");
-          banBtn.textContent = "محظور";
-          banBtn.disabled = true;
+        banBtn.addEventListener("click", () => {
+          openActionModal({
+            title: "تبنيد فوري للمسيء",
+            desc: `تأكيد تبنيد الحساب: ${sender}`,
+            requireReason: true,
+            confirmLabel: "تنفيذ التبنيد",
+            confirmClass: "btn-danger",
+            onConfirm: async (reason) => {
+              await banUid(sender, reason || "إساءة في المحادثة");
+              banBtn.textContent = "مبنّد";
+              banBtn.disabled = true;
+            }
+          });
+        });
+        const delMsgBtn = document.createElement("button");
+        delMsgBtn.type = "button";
+        delMsgBtn.className = "btn btn-warn btn-mini";
+        delMsgBtn.textContent = "حذف الرسالة";
+        delMsgBtn.addEventListener("click", async () => {
+          await deleteMessageFromRoom(roomData.id, mDoc.id);
+          row.remove();
         });
         btns.appendChild(copyBtn);
         btns.appendChild(banBtn);
+        btns.appendChild(delMsgBtn);
         head.appendChild(meta);
         head.appendChild(btns);
         const body = document.createElement("div");
-        body.style.fontSize = "0.92rem";
+        body.style.fontSize = "0.94rem";
+        body.style.lineHeight = "1.55";
         body.textContent = m.text || "";
         row.appendChild(head);
         row.appendChild(body);
         logBox.appendChild(row);
       });
+      logBox.scrollTop = logBox.scrollHeight;
     }
 
     async function openRoomInspector(room) {
       inspectedRoom = room;
       inspectedLiveWatch = false;
+      seenInspectorMsgIds.clear();
       stopInspectedWatchers();
       ownerBody.innerHTML = "";
       const topCard = document.createElement("div");
@@ -846,67 +1009,130 @@
       backBtn.className = "btn btn-secondary btn-mini";
       backBtn.textContent = "رجوع للغرف";
       backBtn.addEventListener("click", () => loadRoomsList());
+      const watchBadge = document.createElement("span");
+      watchBadge.className = "badge-ended";
+      watchBadge.textContent = "قراءة ثابتة";
       const watchBtn = document.createElement("button");
       watchBtn.type = "button";
-      watchBtn.className = "btn btn-secondary btn-mini";
-      watchBtn.textContent = "مراقبة حية: إيقاف";
+      watchBtn.className = "btn btn-success btn-mini";
+      watchBtn.textContent = "تشغيل المراقبة الحية";
+      const closeRoomBtn = document.createElement("button");
+      closeRoomBtn.type = "button";
+      closeRoomBtn.className = "btn btn-warn btn-mini";
+      closeRoomBtn.textContent = "إنهاء الغرفة";
+      closeRoomBtn.addEventListener("click", () => {
+        openActionModal({
+          title: "إنهاء الغرفة بقرار الأونر",
+          desc: `سيتم إنهاء الغرفة ${room.id} فوراً لجميع الأطراف.`,
+          requireReason: true,
+          confirmLabel: "إنهاء الغرفة",
+          confirmClass: "btn-warn",
+          onConfirm: async (reason) => {
+            await forceCloseRoom(room.id, reason);
+            roomStateTag.textContent = "الحالة: منتهية";
+          }
+        });
+      });
       watchBtn.addEventListener("click", async () => {
         inspectedLiveWatch = !inspectedLiveWatch;
-        watchBtn.textContent = inspectedLiveWatch ? "مراقبة حية: شغّال" : "مراقبة حية: إيقاف";
         stopInspectedWatchers();
         if (inspectedLiveWatch) {
+          watchBtn.textContent = "إيقاف المراقبة الحية";
+          watchBtn.className = "btn btn-danger btn-mini";
+          watchBadge.textContent = "مراقبة مباشرة";
+          watchBadge.className = "badge-watch";
           unsubInspectedRoom = onSnapshot(doc(db, "rooms", room.id), (snap) => {
-            if (snap.exists()) inspectedRoom = { id: snap.id, ...snap.data() };
+            if (!snap.exists()) return;
+            inspectedRoom = { id: snap.id, ...snap.data() };
+            roomStateTag.textContent = `الحالة: ${inspectedRoom.active !== false ? "نشطة الآن" : "منتهية"}`;
           });
           unsubInspectedMsgs = onSnapshot(
             query(collection(db, "rooms", room.id, "messages"), orderBy("clientTime", "asc")),
-            (snap) => renderRoomMessages(snap.docs, inspectedRoom || room)
+            (snap) => {
+              renderRoomMessages(snap.docs, inspectedRoom || room, true);
+            }
           );
         } else {
+          watchBtn.textContent = "تشغيل المراقبة الحية";
+          watchBtn.className = "btn btn-success btn-mini";
+          watchBadge.textContent = "قراءة ثابتة";
+          watchBadge.className = "badge-ended";
           const snap = await getDocs(query(collection(db, "rooms", room.id, "messages"), orderBy("clientTime", "asc")));
-          renderRoomMessages(snap.docs, inspectedRoom || room);
+          renderRoomMessages(snap.docs, inspectedRoom || room, false);
         }
       });
       bar.appendChild(backBtn);
+      bar.appendChild(watchBadge);
       bar.appendChild(watchBtn);
+      bar.appendChild(closeRoomBtn);
+
+      const roomMetaRow = document.createElement("div");
+      roomMetaRow.className = "owner-row";
+      const roomStateTag = document.createElement("span");
+      roomStateTag.className = "uid-chip";
+      roomStateTag.textContent = `الحالة: ${room.active !== false ? "نشطة الآن" : "منتهية"} | ${room.id}`;
+      roomMetaRow.appendChild(roomStateTag);
 
       const usersWrap = document.createElement("div");
       usersWrap.className = "owner-card";
       usersWrap.style.background = "var(--card-2)";
       const users = Array.isArray(room.users) ? room.users : [];
       const countries = room.countries || {};
-      usersWrap.innerHTML = `<div style="font-size: 0.82rem; font-weight: 700;">أطراف الغرفة:</div>`;
+      usersWrap.innerHTML = `<div style="font-size: 0.84rem; font-weight: 800;">أطراف الغرفة وصلاحيات القرار:</div>`;
       users.forEach((uid) => {
         const uRow = document.createElement("div");
         uRow.className = "owner-row";
         const banned = isUserBanned(uid);
         uRow.innerHTML = `<span class="uid-chip">${countries[uid] || "دولة أخرى"} | ${uid}</span>`;
+        const uBtns = document.createElement("div");
+        uBtns.className = "toolbar-actions";
+        const cpBtn = document.createElement("button");
+        cpBtn.type = "button";
+        cpBtn.className = "btn btn-secondary btn-mini";
+        cpBtn.textContent = "نسخ";
+        cpBtn.addEventListener("click", () => copyText(uid));
         const bBtn = document.createElement("button");
         bBtn.type = "button";
         bBtn.className = banned ? "btn btn-secondary btn-mini" : "btn btn-danger btn-mini";
-        bBtn.textContent = banned ? "محظور" : "تبنيد";
+        bBtn.textContent = banned ? "مبنّد" : "تبنيد";
         bBtn.disabled = banned;
-        bBtn.addEventListener("click", async () => {
-          await banUid(uid, "مخالفة في غرفة سوالف");
-          bBtn.textContent = "محظور";
-          bBtn.disabled = true;
+        bBtn.addEventListener("click", () => {
+          openActionModal({
+            title: "تبنيد طرف الغرفة",
+            desc: `تأكيد تبنيد الحساب: ${uid}`,
+            requireReason: true,
+            confirmLabel: "تنفيذ التبنيد",
+            confirmClass: "btn-danger",
+            onConfirm: async (reason) => {
+              await banUid(uid, reason || "مخالفة في غرفة سوالف");
+              bBtn.textContent = "مبنّد";
+              bBtn.disabled = true;
+            }
+          });
         });
-        uRow.appendChild(bBtn);
+        uBtns.appendChild(cpBtn);
+        uBtns.appendChild(bBtn);
+        uRow.appendChild(uBtns);
         usersWrap.appendChild(uRow);
       });
 
+      const msgsCard = document.createElement("div");
+      msgsCard.className = "owner-card";
+      msgsCard.innerHTML = `<div style="font-size: 0.84rem; font-weight: 800;">سجل رسائل الغرفة:</div>`;
       const msgsBox = document.createElement("div");
       msgsBox.id = "inspectorMessagesBox";
-      msgsBox.className = "owner-card";
+      msgsBox.className = "feed-stream";
       msgsBox.innerHTML = `<div class="desc">جارٍ تحميل الرسائل...</div>`;
+      msgsCard.appendChild(msgsBox);
       topCard.appendChild(bar);
+      topCard.appendChild(roomMetaRow);
       topCard.appendChild(usersWrap);
       ownerBody.appendChild(topCard);
-      ownerBody.appendChild(msgsBox);
+      ownerBody.appendChild(msgsCard);
 
       try {
         const snap = await getDocs(query(collection(db, "rooms", room.id, "messages"), orderBy("clientTime", "asc")));
-        renderRoomMessages(snap.docs, room);
+        renderRoomMessages(snap.docs, room, false);
       } catch (_) {
         msgsBox.innerHTML = `<div class="error-text">تعذر جلب الرسائل.</div>`;
       }
@@ -916,6 +1142,7 @@
       stopInspectedWatchers();
       ownerBody.innerHTML = "";
       const list = [...BANNED_UIDS];
+      statBannedCount.textContent = `محظورون: ${list.length}`;
       if (!list.length) {
         ownerBody.innerHTML = `<div class="desc">لا توجد حسابات محظورة حالياً.</div>`;
         return;
@@ -928,13 +1155,30 @@
         const chip = document.createElement("span");
         chip.className = "uid-chip";
         chip.textContent = uid;
+        const btns = document.createElement("div");
+        btns.className = "toolbar-actions";
+        const cpBtn = document.createElement("button");
+        cpBtn.type = "button";
+        cpBtn.className = "btn btn-secondary btn-mini";
+        cpBtn.textContent = "نسخ";
+        cpBtn.addEventListener("click", () => copyText(uid));
         const unbanBtn = document.createElement("button");
         unbanBtn.type = "button";
-        unbanBtn.className = "btn btn-secondary btn-mini";
+        unbanBtn.className = "btn btn-success btn-mini";
         unbanBtn.textContent = "فك التبنيد";
-        unbanBtn.addEventListener("click", () => unbanUid(uid));
+        unbanBtn.addEventListener("click", () => {
+          openActionModal({
+            title: "فك التبنيد",
+            desc: `هل تريد إعادة السماح للحساب ${uid} بدخول الدردشة؟`,
+            confirmLabel: "فك التبنيد",
+            confirmClass: "btn-success",
+            onConfirm: async () => unbanUid(uid)
+          });
+        });
+        btns.appendChild(cpBtn);
+        btns.appendChild(unbanBtn);
         row.appendChild(chip);
-        row.appendChild(unbanBtn);
+        row.appendChild(btns);
         card.appendChild(row);
         ownerBody.appendChild(card);
       });
@@ -953,7 +1197,7 @@
     closeAuthModalBtn.addEventListener("click", () => ownerAuthModal.classList.remove("open"));
     ownerAuthForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (ownerPassInput.value === OWNER_PASSCODE) {
+      if (ownerPassInput.value.trim() === OWNER_PASSCODE) {
         isOwnerUnlocked = true;
         ownerAuthModal.classList.remove("open");
         ownerPanel.classList.add("open");

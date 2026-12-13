@@ -178,8 +178,8 @@
     </section>
     <section id="waitScreen" class="screen wait-screen">
       <div class="spinner"></div>
-      <div style="font-weight: 700; font-size: 1.05rem;">نبحث لك عن شخص متاح الآن...</div>
-      <div class="desc">ابقَ في الصفحة وسنربطك فوراً بمجرد توفر طرف آخر.</div>
+      <div id="waitTitle" style="font-weight: 700; font-size: 1.05rem;">نبحث لك عن شخص متاح الآن...</div>
+      <div id="waitDesc" class="desc">ابقَ في الصفحة وسنربطك فوراً بمجرد توفر طرف آخر.</div>
       <button id="cancelWaitBtn" class="btn btn-danger">إلغاء البحث</button>
     </section>
     <section id="chatScreen" class="screen">
@@ -258,7 +258,7 @@
     import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
       getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, getDocs,
-      onSnapshot, query, where, limit, orderBy, runTransaction, serverTimestamp
+      onSnapshot, query, where, limit, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -278,13 +278,14 @@
     const db = getFirestore(app);
 
     const HEARTBEAT_MS = 4000;
-    const STALE_TIMEOUT_MS = 20000;
+    const STALE_TIMEOUT_MS = 30000;
 
     const statusPill = document.getElementById("statusPill");
     const onlineCountEl = document.getElementById("onlineCount");
     const partnerCountryTag = document.getElementById("partnerCountryTag");
     const startScreen = document.getElementById("startScreen");
     const waitScreen = document.getElementById("waitScreen");
+    const waitDesc = document.getElementById("waitDesc");
     const chatScreen = document.getElementById("chatScreen");
     const startBtn = document.getElementById("startBtn");
     const startError = document.getElementById("startError");
@@ -360,7 +361,8 @@
     let currentRoomId = null;
     let searchSessionId = 0;
     let isMatching = false;
-    let isClaimingPartner = false;
+    let isCreatingRoom = false;
+    const triedPartnersInSession = new Set();
     let typingStopTimer = null;
     let waitPingTimer = null;
     let lastTypingState = false;
@@ -446,7 +448,7 @@
       if (!currentUser || !isUserBanned(currentUser.uid)) return false;
       searchSessionId++;
       isMatching = false;
-      isClaimingPartner = false;
+      isCreatingRoom = false;
       clearListeners();
       removeFromQueue();
       startBtn.disabled = true;
@@ -670,7 +672,7 @@
       if (unsubMessages) { unsubMessages(); unsubMessages = null; }
 
       isMatching = false;
-      isClaimingPartner = false;
+      isCreatingRoom = false;
       roomEndedHandled = false;
       startBtn.disabled = false;
       nextBtn.disabled = false;
@@ -685,7 +687,6 @@
       setStatus("متصل بشخص", "connected");
       addSystemMessage("تم الاتصال! ابدأ السوالف الآن.");
 
-      // حذف سجل الانتظار الخاص بي بعد الربط الناجح
       deleteDoc(doc(db, "waiting", currentUser.uid)).catch(() => {});
 
       const roomRef = doc(db, "rooms", roomId);
@@ -709,8 +710,8 @@
         if (data.active === false && data.leftBy && data.leftBy !== currentUser.uid) {
           endRoomUI("انتهت المحادثة. اضغط «التالي» للبحث عن شخص آخر.", "انتهت المحادثة");
         }
-      }, () => {
-        endRoomUI("تعذر متابعة الغرفة: تحقق من قواعد Firestore.");
+      }, (err) => {
+        endRoomUI("خطأ في قراءة الغرفة: " + (err?.code || "permission-denied"));
       });
 
       const msgsQuery = query(collection(db, "rooms", roomId, "messages"), orderBy("clientTime", "asc"));
@@ -722,89 +723,65 @@
             addChatMessage(change.doc.id, msg.text || "", msg.senderId === currentUser.uid);
           }
         });
-      }, () => {
-        addSystemMessage("تعذر تحميل الرسائل: تحقق من صلاحيات الرسائل في Firestore.");
+      }, (err) => {
+        addSystemMessage("خطأ في تحميل الرسائل: " + (err?.code || "permission-denied"));
       });
     }
 
-    async function claimCandidateAtomically(partnerId, partnerCountry, sessionId) {
+    async function createRoomWithPartner(partnerId, partnerCountry, sessionId) {
       if (!currentUser || isUserBanned(currentUser.uid) || isUserBanned(partnerId)) return false;
-      if (!isMatching || currentRoomId || isClaimingPartner) return false;
+      if (!isMatching || currentRoomId || isCreatingRoom) return false;
       if (sessionId !== searchSessionId || !partnerId || partnerId === currentUser.uid) return false;
 
-      isClaimingPartner = true;
-      const myWaitRef = doc(db, "waiting", currentUser.uid);
-      const partnerWaitRef = doc(db, "waiting", partnerId);
+      isCreatingRoom = true;
       const newRoomRef = doc(collection(db, "rooms"));
+      const partnerWaitRef = doc(db, "waiting", partnerId);
+      const myWaitRef = doc(db, "waiting", currentUser.uid);
 
       try {
-        const resultRoomId = await runTransaction(db, async (tx) => {
-          if (sessionId !== searchSessionId) return null;
-
-          const [mySnap, partnerSnap] = await Promise.all([tx.get(myWaitRef), tx.get(partnerWaitRef)]);
-
-          // إذا تم ربطي مسبقاً من طرف آخر
-          if (mySnap.exists()) {
-            const mData = mySnap.data();
-            if (mData.status === "matched" && mData.roomId) {
-              return mData.roomId;
-            }
-          }
-
-          if (!partnerSnap.exists()) return null;
-          const pData = partnerSnap.data();
-          const now = Date.now();
-          const isFresh = pData.updatedAt && (now - pData.updatedAt < STALE_TIMEOUT_MS);
-          if (pData.status !== "waiting" || !isFresh) return null;
-
-          const resolvedPartnerCountry = pData.country || partnerCountry || "دولة أخرى";
-
-          tx.set(newRoomRef, {
-            users: [currentUser.uid, partnerId],
-            countries: {
-              [currentUser.uid]: myAutoCountry,
-              [partnerId]: resolvedPartnerCountry
-            },
-            active: true,
-            leftBy: null,
-            endedAt: null,
-            typing: {
-              [currentUser.uid]: false,
-              [partnerId]: false
-            },
-            createdAt: serverTimestamp()
-          });
-
-          tx.update(partnerWaitRef, {
-            status: "matched",
-            roomId: newRoomRef.id,
-            matchedWith: currentUser.uid,
-            updatedAt: now
-          });
-
-          tx.set(myWaitRef, {
-            uid: currentUser.uid,
-            country: myAutoCountry,
-            status: "matched",
-            roomId: newRoomRef.id,
-            matchedWith: partnerId,
-            sessionId,
-            updatedAt: now
-          });
-
-          return newRoomRef.id;
+        await setDoc(newRoomRef, {
+          users: [currentUser.uid, partnerId],
+          countries: {
+            [currentUser.uid]: myAutoCountry,
+            [partnerId]: partnerCountry || "دولة أخرى"
+          },
+          active: true,
+          leftBy: null,
+          endedAt: null,
+          typing: {
+            [currentUser.uid]: false,
+            [partnerId]: false
+          },
+          createdAt: serverTimestamp()
         });
 
-        if (resultRoomId && sessionId === searchSessionId) {
-          attachRoomListeners(resultRoomId, sessionId);
+        await updateDoc(partnerWaitRef, {
+          status: "matched",
+          roomId: newRoomRef.id,
+          matchedWith: currentUser.uid,
+          updatedAt: Date.now()
+        });
+
+        await setDoc(myWaitRef, {
+          uid: currentUser.uid,
+          country: myAutoCountry,
+          status: "matched",
+          roomId: newRoomRef.id,
+          matchedWith: partnerId,
+          sessionId,
+          updatedAt: Date.now()
+        });
+
+        if (sessionId === searchSessionId && !currentRoomId) {
+          attachRoomListeners(newRoomRef.id, sessionId);
           return true;
         }
       } catch (err) {
-        if (err && err.code === "permission-denied") {
-          startError.textContent = "مشكلة صلاحيات في Firestore Rules: تأكد من نشر التعديلات.";
+        if (waitDesc) {
+          waitDesc.textContent = "تعذر إنشاء الغرفة (" + (err?.code || "خطأ") + ") — جاري إعادة المحاولة...";
         }
       } finally {
-        isClaimingPartner = false;
+        isCreatingRoom = false;
       }
       return false;
     }
@@ -813,10 +790,12 @@
       if (!currentUser || enforceBanIfNeeded()) return;
       const sessionId = ++searchSessionId;
       isMatching = true;
-      isClaimingPartner = false;
+      isCreatingRoom = false;
+      triedPartnersInSession.clear();
       startBtn.disabled = true;
       nextBtn.disabled = true;
       startError.textContent = "";
+      if (waitDesc) waitDesc.textContent = "ابقَ في الصفحة وسنربطك فوراً بمجرد توفر طرف آخر.";
       updatePresence();
 
       try { await leaveCurrentRoom(true); } catch (_) {}
@@ -844,7 +823,7 @@
         nextBtn.disabled = false;
         showScreen("start");
         setStatus("متصل", "connected");
-        startError.textContent = "تعذر بدء البحث: تحقق من قواعد Firestore و Anonymous Auth.";
+        startError.textContent = "تعذر بدء البحث: " + (err?.code || "تحقق من Firestore Rules");
         return;
       }
 
@@ -862,15 +841,18 @@
         if (data.status === "matched" && data.roomId && !isUserBanned(data.matchedWith)) {
           attachRoomListeners(data.roomId, sessionId);
         }
+      }, (err) => {
+        if (waitDesc) waitDesc.textContent = "خطأ في الاستماع للانتظار: " + (err?.code || "");
       });
 
       const poolQuery = query(collection(db, "waiting"), where("status", "==", "waiting"), limit(25));
       unsubQueuePool = onSnapshot(poolQuery, async (snapshot) => {
-        if (sessionId !== searchSessionId || !isMatching || currentRoomId || isClaimingPartner) return;
+        if (sessionId !== searchSessionId || !isMatching || currentRoomId || isCreatingRoom) return;
         const now = Date.now();
         const candidates = [];
+
         snapshot.forEach((d) => {
-          if (d.id !== currentUser.uid && !isUserBanned(d.id)) {
+          if (d.id !== currentUser.uid && !isUserBanned(d.id) && !triedPartnersInSession.has(d.id)) {
             const data = d.data();
             const isFresh = data.updatedAt && (now - data.updatedAt < STALE_TIMEOUT_MS);
             if (data.status === "waiting" && isFresh) {
@@ -878,6 +860,7 @@
             }
           }
         });
+
         if (!candidates.length) return;
 
         for (let i = candidates.length - 1; i > 0; i--) {
@@ -887,9 +870,12 @@
 
         for (const candidate of candidates) {
           if (sessionId !== searchSessionId || !isMatching || currentRoomId) break;
-          const success = await claimCandidateAtomically(candidate.id, candidate.country, sessionId);
-          if (success) break;
+          triedPartnersInSession.add(candidate.id);
+          const ok = await createRoomWithPartner(candidate.id, candidate.country, sessionId);
+          if (ok) break;
         }
+      }, (err) => {
+        if (waitDesc) waitDesc.textContent = "خطأ في قراءة قائمة المنتظرين: " + (err?.code || "");
       });
     }
 
@@ -1105,7 +1091,7 @@
       closeRoomBtn.addEventListener("click", () => {
         openActionModal({
           title: "إنهاء الغرفة بقرار الأونر",
-          desc: `سيتم إنهاء الغرفة ${room.id} فوراً لجميع الأطراف.`,
+          desc: `سيتم إنهاء الغرفة ${room.id} فوراً لجميع أطرافها.`,
           requireReason: true,
           confirmLabel: "إنهاء الغرفة",
           confirmClass: "btn-warn",
@@ -1320,7 +1306,7 @@
     cancelWaitBtn.addEventListener("click", async () => {
       searchSessionId++;
       isMatching = false;
-      isClaimingPartner = false;
+      isCreatingRoom = false;
       clearListeners();
       await removeFromQueue();
       startBtn.disabled = false;
@@ -1334,7 +1320,7 @@
     leaveBtn.addEventListener("click", async () => {
       searchSessionId++;
       isMatching = false;
-      isClaimingPartner = false;
+      isCreatingRoom = false;
       await leaveCurrentRoom(true);
       await removeFromQueue();
       startBtn.disabled = false;
@@ -1365,8 +1351,8 @@
       const msgRef = doc(collection(db, "rooms", currentRoomId, "messages"));
       const clientTime = Date.now();
       addChatMessage(msgRef.id, text, true);
-      setDoc(msgRef, { text, senderId: currentUser.uid, clientTime, createdAt: serverTimestamp() }).catch(() => {
-        addSystemMessage("تعذر إرسال الرسالة، تحقق من الاتصال.");
+      setDoc(msgRef, { text, senderId: currentUser.uid, clientTime, createdAt: serverTimestamp() }).catch((err) => {
+        addSystemMessage("تعذر إرسال الرسالة: " + (err?.code || "تحقق من الاتصال"));
       });
     });
 
@@ -1402,9 +1388,9 @@
         try {
           setStatus("جارٍ الدخول...", "searching");
           await signInAnonymously(auth);
-        } catch (_) {
+        } catch (err) {
           setStatus("خطأ في الدخول", "");
-          startError.textContent = "تأكد من تفعيل Anonymous في Authentication داخل Firebase.";
+          startError.textContent = "تأكد من تفعيل Anonymous في Authentication داخل Firebase (" + (err?.code || "") + ").";
         }
       }
     });
